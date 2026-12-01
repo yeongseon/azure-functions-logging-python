@@ -89,11 +89,6 @@ def _is_functions_environment() -> bool:
     return bool(os.environ.get("FUNCTIONS_WORKER_RUNTIME"))
 
 
-def _is_azure_hosted() -> bool:
-    """Check if running in Azure-hosted environment (not local Core Tools)."""
-    return bool(os.environ.get("WEBSITE_INSTANCE_ID"))
-
-
 def setup_logging(
     *,
     level: int = logging.INFO,
