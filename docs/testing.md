@@ -64,7 +64,7 @@ Application Insights ingestion.
 | Local host smoke | every PR (`ci-test.yml`, "Real Functions host smoke") | CI-only job using `tests/host_smoke/` | Core Tools v4 + Azurite | A real `func` host boots the decorated handlers and serves HTTP. It does **not** check telemetry ingestion. |
 | Scheduled host matrix / OTel canary | weekly or nightly (`.github/workflows/e2e-host-matrix.yml`, `.github/workflows/otel-nightly.yml`) | scheduled workflows | Core Tools + Azurite; latest OpenTelemetry packages | Host-boot drift across Core Tools versions; drift against the newest OpenTelemetry SDK. |
 | Local e2e (HTTP) | on demand | `make e2e-local` | a running host at `E2E_BASE_URL` (default `http://localhost:7071`) | `/api/*` endpoints respond; the App Insights test skips without `APPINSIGHTS_NAME`. Cannot create a certification record. |
-| Real Azure e2e | release gate (`.github/workflows/e2e-azure.yml`, called by `publish-pypi.yml`) | `make e2e-azure` | `E2E_BASE_URL`, `E2E_EXPECTED_VERSION`, `APPINSIGHTS_NAME`, `E2E_RESOURCE_GROUP`, Azure login with CLI query access | The deployed host runs the candidate wheel and structured fields reach Application Insights (`tests/e2e/test_logging_e2e.py`). Opt-in; credentials and cloud resources required. |
+| Real Azure e2e | release gate (`.github/workflows/e2e-azure.yml`, called by `publish.yml`) | `make e2e-azure` | `E2E_BASE_URL`, `E2E_EXPECTED_VERSION`, `APPINSIGHTS_NAME`, `E2E_RESOURCE_GROUP`, Azure login with CLI query access | The deployed host runs the candidate wheel and structured fields reach Application Insights (`tests/e2e/test_logging_e2e.py`). Opt-in; credentials and cloud resources required. |
 
 The benchmark (`benchmarks/bench.py`, `make bench`) is opt-in and is not part of the
 required unit suite. It measures in-process CPU cost per operation; it is **not**
@@ -226,7 +226,7 @@ The project includes a real Azure end-to-end test workflow that deploys an actua
 ### Workflow
 
 - **File**: `.github/workflows/e2e-azure.yml`
-- **Trigger**: a release gate, not a schedule. `publish-pypi.yml` calls it as a reusable workflow
+- **Trigger**: a release gate, not a schedule. `publish.yml` calls it as a reusable workflow
   (`workflow_call`) at the exact ref being published, so every published commit is certified by
   construction. `workflow_dispatch` is kept for standalone verification and debugging.
 - **Infrastructure**: provisioned from `infra/main.bicep` — classic Linux Consumption (`Y1`/Dynamic),
@@ -242,7 +242,7 @@ The project includes a real Azure end-to-end test workflow that deploys an actua
 
 ### Running E2E Tests
 
-Standalone run (certification normally happens inside `publish-pypi.yml`):
+Standalone run (certification normally happens inside `publish.yml`):
 
 ```bash
 gh workflow run e2e-azure.yml --ref main

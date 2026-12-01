@@ -28,8 +28,8 @@ pending. Renaming any of these jobs requires migrating branch protection first.
 | `triage.yml` | Label new issues | issues | Maintenance | - |
 | `dependabot-automerge.yml` | Auto-merge pip patch/minor Dependabot PRs on green CI | `pull_request_target` | Maintenance | - |
 | `release-please.yml` | Release PR, tag, GitHub Release notes, tag verification | push to `main`, manual | Release | - |
-| `publish-pypi.yml` | Build, library tests, cookbook smoke, host smoke, Azure certification, runtime audit, PyPI publish | `v*` tags, manual | Release | - |
-| `e2e-azure.yml` | Real Azure deploy + e2e (called by `publish-pypi.yml`) | `workflow_call`, manual | Azure e2e | - |
+| `publish.yml` | Build, library tests, cookbook smoke, host smoke, Azure certification, runtime audit, PyPI publish | `v*` tags, manual | Release | - |
+| `e2e-azure.yml` | Real Azure deploy + e2e (called by `publish.yml`) | `workflow_call`, manual | Azure e2e | - |
 | `release-audit.yml` | Audit release history | weekly, manual | Release | - |
 | `dependency-audit.yml` | `pip-audit` of runtime and development dependencies (reporting only) | weekly, manual | Security | - |
 | `sbom.yml` | Generate SBOM | weekly, manual | Security | - |
@@ -48,8 +48,8 @@ pending. Renaming any of these jobs requires migrating branch protection first.
 | `maintenance.yml` typecheck step | `hatch run lint` already runs `style` and `typecheck`; the extra `hatch run typecheck` ran mypy twice. | **Trimmed** to `hatch run lint`. |
 | `maintenance.yml` vs `security.yml`/`ci-test.yml` | Scheduled re-run of the same lint/Bandit on an unchanged `main`; it is the only weekly drift signal for unpinned tool versions. | Retained (gate unchanged); revisit when tool versions are pinned. |
 | `tests/test_workflow_pin_hygiene.py` vs `tools/lint_workflow_pins.py` in `quality` | The pin lint runs in the `quality` job and again inside the pytest matrix. | Retained: removing a test would weaken coverage; they exercise the lint's behavior (fixtures), not only the repo state. |
-| `dependency-audit.yml` vs `publish-pypi.yml` `runtime-dependency-audit` | Same tool, different scope and blocking behavior (reporting vs release gate). | Retained: not duplicates. |
-| `publish-pypi.yml` `lib-tests` vs `ci-test.yml` `test` | The release gate re-runs the suite on the tagged ref (coverage gate). | Retained: release verification must run at the published ref. |
+| `dependency-audit.yml` vs `publish.yml` `runtime-dependency-audit` | Same tool, different scope and blocking behavior (reporting vs release gate). | Retained: not duplicates. |
+| `publish.yml` `lib-tests` vs `ci-test.yml` `test` | The release gate re-runs the suite on the tagged ref (coverage gate). | Retained: release verification must run at the published ref. |
 
 ## Before / after
 

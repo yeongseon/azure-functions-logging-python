@@ -166,7 +166,7 @@ package is pre-1.0, a breaking change moves to the next minor rather than to `1.
 Maintainers cut a release by merging the open Release PR (titled `chore(main): release X.Y.Z`), which
 Release Please keeps up to date. Merging it tags the commit and publishes the GitHub Release.
 
-Publishing to PyPI is a separate, gated workflow (`publish-pypi.yml`) that runs the full chain before
+Publishing to PyPI is a separate, gated workflow (`publish.yml`) that runs the full chain before
 anything is uploaded:
 
 ```
