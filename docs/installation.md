@@ -1,7 +1,8 @@
 # Installation
 
 Installing `azure-functions-logging` requires Python 3.11-3.14 (`>=3.11,<3.15`). The package
-declares one required runtime dependency, `azure-functions>=1.21.0`, and uses the standard library
+declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped by Python version; see
+[Azure Functions SDK compatibility](sdk-compatibility.md)), and uses the standard library
 (`logging`, `json`, `contextvars`, `os`) for everything else.
 
 ## Using pip

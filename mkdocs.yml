@@ -18,6 +18,7 @@ nav:
       - Installation: installation.md
       - Quickstart: getting-started.md
       - Configuration: configuration.md
+      - Azure Functions SDK Compatibility: sdk-compatibility.md
   - User Guide:
       - Usage: usage.md
       - Architecture: architecture.md
