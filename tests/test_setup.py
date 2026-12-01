@@ -14,7 +14,6 @@ from azure_functions_logging._context import ContextFilter
 from azure_functions_logging._formatter import ColorFormatter
 import azure_functions_logging._setup as setup_mod
 from azure_functions_logging._setup import (
-    _is_azure_hosted,
     _is_functions_environment,
     setup_logging,
 )
@@ -112,13 +111,6 @@ def test_is_functions_environment() -> None:
         assert _is_functions_environment() is True
 
 
-def test_is_azure_hosted() -> None:
-    with patch.dict(os.environ, {}, clear=True):
-        assert _is_azure_hosted() is False
-    with patch.dict(os.environ, {"WEBSITE_INSTANCE_ID": "abc123"}, clear=True):
-        assert _is_azure_hosted() is True
-
-
 def test_setup_logging_functions_formatter_applied_in_azure_env() -> None:
     root = logging.getLogger()
     root.filters.clear()
@@ -159,10 +151,57 @@ def test_setup_logging_in_azure_env_does_not_install_duplicate_context_filters()
     root.filters.clear()
 
 
-def test_is_functions_environment_with_only_website_instance_id_is_false() -> None:
+def test_is_functions_environment_ignores_website_instance_id() -> None:
     with patch.dict(os.environ, {"WEBSITE_INSTANCE_ID": "abc123"}, clear=True):
         assert _is_functions_environment() is False
-        assert _is_azure_hosted() is True
+
+
+@pytest.mark.parametrize(
+    ("env", "owns_handler"),
+    [
+        pytest.param({}, True, id="plain-process"),
+        pytest.param({"WEBSITE_INSTANCE_ID": "abc123"}, True, id="instance-id-only"),
+        pytest.param({"FUNCTIONS_WORKER_RUNTIME": "python"}, False, id="local-core-tools"),
+        pytest.param(
+            {"FUNCTIONS_WORKER_RUNTIME": "python", "WEBSITE_INSTANCE_ID": "abc123"},
+            False,
+            id="hosted-invocation",
+        ),
+    ],
+)
+def test_setup_logging_path_depends_only_on_functions_worker_runtime(
+    env: dict[str, str], owns_handler: bool
+) -> None:
+    """Only FUNCTIONS_WORKER_RUNTIME selects the host-managed path.
+
+    WEBSITE_INSTANCE_ID identifies a worker instance for records; it does not
+    change how setup_logging behaves.
+    """
+    logger_name = "afl.test.environment.paths"
+    logger = logging.getLogger(logger_name)
+    root = logging.getLogger()
+    host_handler = logging.StreamHandler()
+    saved_root_handlers = root.handlers[:]
+    logger.handlers.clear()
+    logger.filters.clear()
+    root.handlers = [host_handler]
+    try:
+        with patch.dict(os.environ, env, clear=True), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            setup_logging(logger_name=logger_name)
+
+        if owns_handler:
+            assert len(logger.handlers) == 1
+            assert isinstance(logger.handlers[0].formatter, ColorFormatter)
+            assert not host_handler.filters
+        else:
+            assert logger.handlers == []
+            assert any(isinstance(f, ContextFilter) for f in host_handler.filters)
+    finally:
+        logger.handlers.clear()
+        logger.filters.clear()
+        root.handlers = saved_root_handlers
+        root.filters.clear()
 
 
 def test_format_json_warns_in_azure_environment() -> None:

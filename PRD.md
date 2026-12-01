@@ -231,8 +231,8 @@ inject_context(func_context)
 | Signal | Meaning |
 | --- | --- |
 | `FUNCTIONS_WORKER_RUNTIME` present | Functions environment (Azure or local Core Tools) |
-| `WEBSITE_INSTANCE_ID` present | Azure-hosted (not local Core Tools) |
-| Neither present | Standalone local development |
+| `WEBSITE_INSTANCE_ID` present | No effect on setup; one source of `host_instance_id` |
+| `FUNCTIONS_WORKER_RUNTIME` absent | Standalone local development |
 
 ## 11. Future Enhancements
 

@@ -374,7 +374,7 @@ setup_logging(format="json")
 The setup path depends on environment signals:
 
 - Functions environment check: `FUNCTIONS_WORKER_RUNTIME`
-- Azure-hosted check: `WEBSITE_INSTANCE_ID`
+- `WEBSITE_INSTANCE_ID` does not select the setup path; it is only one source of `host_instance_id` on records.
 
 Execution behavior by environment:
 
