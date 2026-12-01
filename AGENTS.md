@@ -56,6 +56,9 @@ This section standardizes review **outcomes**, not branch protection, required r
 
 ## Unified PR Review and Merge Policy
 
+Agents must not request or re-request GitHub Copilot code review on pull requests,
+including after new pushes. Do not wait for a Copilot review before merging.
+
 Apply the same review standards to human-authored changes and code produced
 with OpenCode, Codex, Claude Code, ChatGPT, Copilot or any other agent.
 There is **no required AI-specific design, code review or approval route**.
@@ -65,8 +68,8 @@ There is **no required AI-specific design, code review or approval route**.
    authoritative validation record; local checks are useful but optional.
    Preserve coverage thresholds, documentation, security, Azure integration
    and release/publishing safeguards. Do not assume a specific CI runner.
-3. Evaluate behavior, security, regressions and maintainability. Oracle,
-   Copilot and `agent-review` may provide optional **advisory** observations,
+3. Evaluate behavior, security, regressions and maintainability. Oracle and
+   `agent-review` may provide optional **advisory** observations,
    but do not substitute for human review or actual test execution.
 4. Resolve or disposition findings and let the responsible maintainer
    make the merge decision after confirming final CI. High-impact
@@ -193,24 +196,24 @@ feat:/fix: PR merged into main
         |  maintainer reviews and merges
   tag vX.Y.Z + GitHub Release
         |
-  publish-pypi.yml  (started by the tag)
+  publish.yml  (started by the tag)
         build -> lib-tests -> cookbook-smoke -> cookbook-host-smoke
               -> azure-e2e -> runtime-dependency-audit -> PyPI
 ```
 
 1. Merge Conventional-Commit PRs into `main`. Release Please keeps an open **Release PR** showing exactly what the next release would be.
 2. Merging that Release PR is the act of cutting a release.
-3. Release Please tags the release commit and publishes the GitHub Release. The tag starts `publish-pypi.yml`.
+3. Release Please tags the release commit and publishes the GitHub Release. The tag starts `publish.yml`.
 4. Every verification tier runs in that one workflow. PyPI upload happens only if all of them pass.
 5. Update `docs/changelog.md` separately if needed. It holds hand-maintained version history and migration notes, and Release Please does not touch it.
 
 **Certification is an in-chain gate.** `azure-e2e` deploys to real Azure and runs the live e2e suite at the same ref being published, so it covers the exact published commit by construction. There is no separate certification step to dispatch, and no cross-run SHA or freshness matching to get wrong.
 
-**`RELEASE_PLEASE_TOKEN` is load-bearing.** It is a fine-grained PAT stored as a repository secret. The default `GITHUB_TOKEN` cannot trigger other workflows, which would leave the Release PR without the required status checks — permanently unmergeable — and would stop the tag from starting `publish-pypi.yml`. The PAT grants repository write only; PyPI upload uses OIDC Trusted Publishing and cannot be reached with it. **Fine-grained PATs expire**: when it does, no Release PR appears. Regenerate it and update the secret before the expiry date.
+**`RELEASE_PLEASE_TOKEN` is load-bearing.** It is a fine-grained PAT stored as a repository secret. The default `GITHUB_TOKEN` cannot trigger other workflows, which would leave the Release PR without the required status checks — permanently unmergeable — and would stop the tag from starting `publish.yml`. The PAT grants repository write only; PyPI upload uses OIDC Trusted Publishing and cannot be reached with it. **Fine-grained PATs expire**: when it does, no Release PR appears. Regenerate it and update the secret before the expiry date.
 
 ### Tiered runtime verification (what gates a release)
 
-Every tier runs inside `publish-pypi.yml` on the tag, and **all of them gate the upload**:
+Every tier runs inside `publish.yml` on the tag, and **all of them gate the upload**:
 
 | Tier | Catches |
 | --- | --- |
@@ -223,7 +226,7 @@ Every tier runs inside `publish-pypi.yml` on the tag, and **all of them gate the
 | `publish` | uploads the exact artifact `build` produced; it never rebuilds |
 
 ### Recovery
-- **Any gate failed.** Nothing was uploaded, so the version is still free. `workflow_dispatch` takes no inputs; the workflow reads the version to verify from `github.ref_name`, so retrying the *same unchanged* tagged candidate (a flaky Azure deploy, a PyPI outage, a runner hiccup) means dispatching with the existing tag itself as the ref: `gh workflow run publish-pypi.yml --ref vX.Y.Z` (not `--ref main` with a `tag=` input — that input does not exist). If the failure instead requires a code or workflow correction, fix forward on `main` and let the next Release PR cut a new version — never move or reuse a tag to make a changed commit appear to be the same release candidate.
+- **Any gate failed.** Nothing was uploaded, so the version is still free. `workflow_dispatch` takes no inputs; the workflow reads the version to verify from `github.ref_name`, so retrying the *same unchanged* tagged candidate (a flaky Azure deploy, a PyPI outage, a runner hiccup) means dispatching with the existing tag itself as the ref: `gh workflow run publish.yml --ref vX.Y.Z` (not `--ref main` with a `tag=` input — that input does not exist). If the failure instead requires a code or workflow correction, fix forward on `main` and let the next Release PR cut a new version — never move or reuse a tag to make a changed commit appear to be the same release candidate.
 - **A tag exists but was never published.** A valid resting state. Re-run publish, or abandon the version and let the next release take the following number.
 - **Release PR stopped appearing.** First check that `RELEASE_PLEASE_TOKEN` has not expired. Then check for a stale `autorelease: pending` label on an already-merged Release PR — Release Please treats that as a release still in flight and will not open another. This failure is silent: the workflow still reports success.
 - **Break-glass (automation unavailable).** Bump `__version__`, match `.release-please-manifest.json`, commit, tag, and push. The tag starts the same gated workflow — never bypass it.
@@ -264,6 +267,10 @@ Use Makefile entry points only. Do not bypass the Makefile in CI or contributor 
 Titles for issues, pull requests, and commits follow the **Title Convention** in [`CONTRIBUTING.md`](CONTRIBUTING.md#title-convention), the single source of truth for the format and the allowed types.
 
 ## Pull Request Writing
+
+- Make the title identify the concrete component and change in plain English; do not use unexplained internal risk codes (such as `R3`), review-round counters, phase IDs, or vague process jargon. Retain established technical terms and the Conventional Commit type, scope, and breaking-change marker.
+- Make the description understandable without reading prior agent sessions or linked issues. Describe the actual risk and affected behavior in words, separate published changes from planned or local-only work, and preserve required review evidence and explicit maintainer authorization.
+- When creating, updating, or reviewing a PR, check the title and description for these points and correct unclear wording before merge. Do not change release-generated or dependency-bot titles solely for style.
 
 Write PR titles and descriptions for maintainers and contributors rather than for an internal review agent. Follow the title convention in `CONTRIBUTING.md`.
 

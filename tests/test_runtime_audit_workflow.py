@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _gate() -> tuple[dict[str, Any], dict[str, Any]]:
-    jobs = yaml.safe_load((ROOT / ".github/workflows/publish-pypi.yml").read_text())["jobs"]
+    jobs = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text())["jobs"]
     return jobs["publish"], jobs["runtime-dependency-audit"]
 
 
