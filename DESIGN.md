@@ -124,8 +124,8 @@ See [secure production configuration](docs/configuration.md#secure-production-co
 `FUNCTIONS_WORKER_RUNTIME` is present both in Azure and under local Core Tools. Detection uses:
 
 - `FUNCTIONS_WORKER_RUNTIME` → "Functions environment" (Azure or local Core Tools)
-- `WEBSITE_INSTANCE_ID` → "Azure hosted" (not present locally)
-- Absence of both → "standalone local development"
+- `WEBSITE_INSTANCE_ID` does not affect detection; it only feeds `host_instance_id`
+- Absence of `FUNCTIONS_WORKER_RUNTIME` → "standalone local development"
 
 `setup_logging()` adds a `StreamHandler` with `ColorFormatter` only in standalone local development when the target logger has no existing handlers. In Functions environments, it installs only the `ContextFilter` on existing root handlers and the root logger itself; when `functions_formatter` is passed, it also sets that formatter on each existing handler.
 
