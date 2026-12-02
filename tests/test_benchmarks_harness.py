@@ -8,16 +8,18 @@ The per-call ``before`` hook stays available for the first-time
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import importlib.util
 from pathlib import Path
 import sys
+from types import ModuleType
 
 import pytest
 
 _BENCH_PATH = Path(__file__).resolve().parents[1] / "benchmarks" / "bench.py"
 
 
-def _load_bench_module():
+def _load_bench_module() -> ModuleType:
     spec = importlib.util.spec_from_file_location("bench_harness_under_test", _BENCH_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -31,7 +33,7 @@ def _load_bench_module():
 bench = _load_bench_module()
 
 
-def test_reset_batch_runs_once_per_batch_not_per_iteration():
+def test_reset_batch_runs_once_per_batch_not_per_iteration() -> None:
     calls: list[int] = []
     resets: list[int] = []
 
@@ -48,9 +50,9 @@ def test_reset_batch_runs_once_per_batch_not_per_iteration():
     assert (result.iterations, result.repeats) == (5, 3)
 
 
-def test_batched_row_takes_one_timer_per_batch(monkeypatch):
+def test_batched_row_takes_one_timer_per_batch(monkeypatch: pytest.MonkeyPatch) -> None:
     ticks = 0
-    real = bench.time.perf_counter_ns
+    real: Callable[[], int] = bench.time.perf_counter_ns
 
     def counting() -> int:
         nonlocal ticks
@@ -63,9 +65,9 @@ def test_batched_row_takes_one_timer_per_batch(monkeypatch):
     assert ticks == 2 * 3, "batched rows must not wrap every call in a timer"
 
 
-def test_per_call_reset_keeps_its_own_timer(monkeypatch):
+def test_per_call_reset_keeps_its_own_timer(monkeypatch: pytest.MonkeyPatch) -> None:
     ticks = 0
-    real = bench.time.perf_counter_ns
+    real: Callable[[], int] = bench.time.perf_counter_ns
 
     def counting() -> int:
         nonlocal ticks
@@ -78,7 +80,7 @@ def test_per_call_reset_keeps_its_own_timer(monkeypatch):
     assert ticks == 2 * 4 * 2, "the setup row still measures each call on its own"
 
 
-def test_before_and_reset_batch_cannot_be_combined():
+def test_before_and_reset_batch_cannot_be_combined() -> None:
     with pytest.raises(ValueError, match="one timing method"):
         bench.bench(
             "row",
