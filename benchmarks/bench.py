@@ -31,7 +31,9 @@ import logging
 from pathlib import Path
 import platform
 import statistics
-import subprocess
+
+# The isolated-process row spawns this same script; nothing else uses subprocess.
+import subprocess  # nosec B404
 import sys
 import time
 
@@ -64,7 +66,8 @@ def _make_record() -> logging.LogRecord:
     )
     # A representative payload of structured extras.
     record.order_id = "o-42"  # type: ignore[attr-defined]
-    record.user = {"id": "u-1", "password": "hunter2", "email": "a@b.com"}  # type: ignore[attr-defined] # nosec B105 - fake password; the benchmark measures masking
+    # Fake credentials on purpose: the benchmark measures masking of secret-looking keys.
+    record.user = {"id": "u-1", "password": "hunter2", "email": "a@b.com"}  # type: ignore[attr-defined]  # nosec B105
     return record
 
 
