@@ -20,8 +20,9 @@ The package supplies no exporter, ingestion service, Collector, or span recordin
 <a id="project-status"></a>
 **Status: active, pre-1.0.** Python 3.11–3.14; Azure Functions Python **v2 programming
 model**. Minor versions may contain documented breaking changes. On 7 December
-2026, the latest PyPI distribution was **0.13.4**, although GitHub listed v0.17.0.
-The first-run example below was executed against PyPI 0.13.4 on Python 3.11.
+2026, public PyPI metadata listed **0.16.0** (uploaded 1 November), while GitHub
+listed v0.17.0. The output below is a historical, pinned PyPI **0.13.4**
+reproduction on Python 3.11, not a claim that 0.13.4 is the latest release.
 Do not treat a GitHub tag or source API reference as proof of PyPI availability.
 See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
 
@@ -121,12 +122,15 @@ tokens, personal information or sensitive bound context. `RedactionFilter` is
 available in 0.13.4; keys/patterns must match the data and filters must cover each
 output handler. Sampling drops records; it is not a privacy control or trace sampling.
 
-**Unreleased/main relative to PyPI 0.13.4:** `configure_secure_redaction()`,
-`attach_secure_redaction()`, `bind_context()`, `IsolatedHandler` and the semantic
-JSON `profile` option are present in source but unavailable in that PyPI wheel.
-Do not copy those APIs into a 0.13.4 deployment. The
+**Published API boundary:** the 0.16.0 wheel exports
+`configure_secure_redaction()`, `attach_secure_redaction()` and `IsolatedHandler`;
+the pinned 0.13.4 wheel does not. `bind_context()` and the semantic JSON `profile`
+option are **source-only relative to both checked wheels**. Check your installed
+version before copying advanced examples. The
 [secure configuration guide](https://yeongseon.dev/azure-functions-python/logging/configuration/#secure-production-configuration)
-describes the source preset and its limits; it is not blanket PII detection.
+describes the preset and its limits; it is not blanket PII detection. See the
+[installation availability table](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
+for the public metadata and local index discrepancy.
 
 ## When to use
 
