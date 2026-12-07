@@ -1,5 +1,12 @@
 # API Reference
 
+**Source reference, not a PyPI availability guarantee.** On 7 December 2026 public
+PyPI metadata lists 0.16.0. That wheel includes `configure_secure_redaction`,
+`attach_secure_redaction` and `IsolatedHandler`; the historical 0.13.4 Quickstart
+baseline does not. `bind_context` and `JsonFormatter(profile=...)` are absent in
+both checked wheels. See the [availability table](installation.md#published-api-availability)
+and the published-package [Quickstart](getting-started.md).
+
 This API enriches standard logging; it does not configure Azure Monitor
 instrumentation or exporters. See the [OpenTelemetry integration guide](opentelemetry.md)
 for exporter-first ordering and optional invocation trace-context activation.
