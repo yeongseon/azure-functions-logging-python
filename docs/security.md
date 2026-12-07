@@ -109,9 +109,9 @@ retention and privacy policies; do not assume correlation IDs are non-sensitive.
 - A Collector-side sanitizer cannot undo a secret already emitted from the worker.
   Redact before export and apply downstream access/retention controls as well.
 
-The source `configure_secure_redaction()` / `attach_secure_redaction()` preset is
-**unreleased/main relative to PyPI 0.13.4** (checked 7 December 2026). That wheel
-has `RedactionFilter`, not those preset APIs. Follow the
+The `configure_secure_redaction()` / `attach_secure_redaction()` preset APIs are
+available in PyPI **0.16.0**, but not the historical **0.13.4** reproduction
+baseline (checked 7 December 2026). The older wheel has `RedactionFilter` instead. Follow the
 [configuration publication warning](configuration.md#secure-production-configuration)
 and verify the installed version before using source examples. This page does
 not add a combined sampling/redaction recipe or change contributor-reserved examples.
