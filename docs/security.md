@@ -39,14 +39,16 @@ Email the maintainer: `yeongseon.choe@gmail.com`
 
 | Version | Supported |
 | ------- | --------- |
-| 0.2.x | Yes |
-| 0.1.x | No |
+| Latest published release | Yes |
+| Older releases | No |
 
 Security fixes are applied to the latest release only. Users should upgrade to the latest version.
 
 ## Threat Model
 
-`azure-functions-logging` is a logging configuration library that runs within the same process as the Azure Functions host. Its security surface is limited by design.
+`azure-functions-logging` runs in the **Python Worker/application process**, not
+the separate Functions Host. Downstream handlers, SDKs, host pipelines and
+Collectors have their own security boundaries.
 
 ### File System Access
 
@@ -71,7 +73,7 @@ The library processes log messages that may contain sensitive data (request para
 - Store log messages beyond the standard logging handler output
 - Send log data to external services
 - Cache or persist any data
-- Modify log message content
+- Redact anything by default (opt-in redaction filters can modify records)
 
 Log output goes to the standard Python logging handlers, which in Azure Functions are captured by the Functions host. Data handling beyond that point is the responsibility of the Azure Functions runtime and any configured log sinks.
 
@@ -86,7 +88,33 @@ Log output goes to the standard Python logging handlers, which in Azure Function
 
 Additionally, `host_instance_id` is resolved separately by the formatter/filter (not from the context object) and attached to log records.
 
-These fields are attached to log records. They do not contain user data or secrets, but they are included in log output. Ensure your log sinks handle these fields according to your data retention policies.
+These fields are included in output and can reveal execution topology or link
+activity. Treat identifiers and user-added context according to your access,
+retention and privacy policies; do not assume correlation IDs are non-sensitive.
+
+### Data minimization and output coverage
+
+- Allowlist business fields. Never bind raw requests, credentials, personal data or
+  authorization headers to invocation context or long-lived bound loggers.
+- Redaction is **off by default**. Key matching cannot detect arbitrary secrets in
+  messages; patterns have false positives/negatives. Validate every outgoing path.
+- `extra` serialization is not sanitization: supported objects can expose values
+  through their representation. Prefer small JSON-native scalars; do not pass
+  request/client objects and rely on fallback serialization to protect them.
+- Sampling deliberately drops events. It is neither redaction nor a guarantee
+  that sensitive events will be dropped; avoid sampling mandatory audit streams.
+- Third-party loggers may emit sensitive HTTP data or use independent handlers.
+  Configure their levels and inspect each output; a root-logger filter alone does
+  not sanitize propagated child records. Do not enable HTTP debug logging casually.
+- A Collector-side sanitizer cannot undo a secret already emitted from the worker.
+  Redact before export and apply downstream access/retention controls as well.
+
+The source `configure_secure_redaction()` / `attach_secure_redaction()` preset is
+**unreleased/main relative to PyPI 0.13.4** (checked 7 December 2026). That wheel
+has `RedactionFilter`, not those preset APIs. Follow the
+[configuration publication warning](configuration.md#secure-production-configuration)
+and verify the installed version before using source examples. This page does
+not add a combined sampling/redaction recipe or change contributor-reserved examples.
 
 ### Dependencies
 
@@ -115,12 +143,15 @@ Development dependencies (not installed at runtime):
 
 ### For users of this library
 
-- **Log sanitization**: Do not log sensitive data (passwords, API keys, tokens) directly. The library does not filter or redact log content. Redaction is opt-in (see below); by default nothing is masked.
+- **Log sanitization**: Do not log sensitive data (passwords, API keys, tokens) directly. Redaction filters are opt-in; by default nothing is masked.
 - **host.json**: Configure `host.json` log levels appropriately for your environment. The library warns about conflicts but cannot override Azure's host-level configuration.
 - **Version pinning**: Pin the package version in your `requirements.txt` or `pyproject.toml` to avoid unexpected behavior from new releases.
 - **Context data**: Be aware that `inject_context()` fields (invocation_id, function_name, trace_id, span_id) plus the separately-resolved host_instance_id are included in log output. Configure log sinks and retention policies accordingly.
 
 ### Try opt-in secure logging locally
+
+**Source-only example relative to PyPI 0.13.4.** This uses the newer preset;
+the published-package [Quickstart](getting-started.md) does not depend on it.
 
 [`examples/secure_logging.py`](https://github.com/yeongseon/azure-functions-logging-python/blob/main/examples/secure_logging.py)
 is a standalone, offline script that enables `configure_secure_redaction()` after
