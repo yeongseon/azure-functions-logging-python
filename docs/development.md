@@ -2,6 +2,32 @@
 
 This guide explains how to set up a development environment for `azure-functions-logging`.
 
+## Documentation publication status
+
+Checked 7 December 2026 for
+[#734](https://github.com/yeongseon/azure-functions-logging-python/issues/734):
+
+- The advertised canonical URL
+  <https://yeongseon.dev/azure-functions-python/logging/> returned HTTP **200**
+  via `curl -IL`; the response was served by GitHub Pages with
+  `Last-Modified: Wed, 14 Oct 2026 01:11:52 GMT`.
+- The returned HTML identifies MkDocs 1.6.1 / Material 9.7.7 and the canonical
+  URL above. Its navigation lacks the current SDK compatibility entry, confirming
+  that reachability is not proof of current `main` publication.
+- This repository's Pages API reports a **legacy `gh-pages` branch, `/` source**,
+  with a different repository-site URL (`/azure-functions-logging-python/`).
+  That setting alone does not explain the canonical toolkit `/logging/` path.
+- Checked-in workflows include a strict documentation build in `ci-test.yml`,
+  but no documentation publication job. `publish.yml` publishes the package,
+  not this documentation site. Do not add a competing publisher without first
+  identifying the existing canonical-site owner.
+
+**Still unverified:** the publisher/owner, source revision and trigger that copy
+merged docs to the canonical toolkit path. No ordinary merged change was observed
+reaching it during this work; the documentation PR is deliberately not merged.
+The maintainer must identify that path and verify a merged marker before #734
+can close. No publishing workflow, permissions or other repository was changed.
+
 ## Prerequisites
 
 - Python 3.11-3.14 (`>=3.11,<3.15`)
