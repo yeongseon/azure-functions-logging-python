@@ -411,16 +411,17 @@ def test_activated_trace_context_swallows_detach_error(
 
 
 def test_otel_logging_handler_stamps_host_trace_ids() -> None:
-    pytest.importorskip("opentelemetry.sdk._logs")
+    pytest.importorskip("opentelemetry.sdk.logs")
     import logging
 
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import (
-        InMemoryLogExporter,
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import (
+        InMemoryLogRecordExporter,
         SimpleLogRecordProcessor,
     )
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(level=logging.INFO, logger_provider=provider)
@@ -445,16 +446,17 @@ def test_otel_logging_handler_stamps_host_trace_ids() -> None:
 
 
 def test_otel_logging_handler_has_no_trace_ids_outside_activation() -> None:
-    pytest.importorskip("opentelemetry.sdk._logs")
+    pytest.importorskip("opentelemetry.sdk.logs")
     import logging
 
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import (
-        InMemoryLogExporter,
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import (
+        InMemoryLogRecordExporter,
         SimpleLogRecordProcessor,
     )
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(level=logging.INFO, logger_provider=provider)
@@ -485,18 +487,19 @@ def test_otel_logging_handler_has_no_trace_ids_outside_activation() -> None:
 
 
 def test_public_api_end_to_end_correlates_and_redacts() -> None:
-    pytest.importorskip("opentelemetry.sdk._logs")
+    pytest.importorskip("opentelemetry.sdk.logs")
     import logging
 
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import (
-        InMemoryLogExporter,
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import (
+        InMemoryLogRecordExporter,
         SimpleLogRecordProcessor,
     )
 
     from azure_functions_logging import RedactionFilter, get_logger, logging_context
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(level=logging.INFO, logger_provider=provider)
@@ -530,18 +533,19 @@ def test_public_api_end_to_end_correlates_and_redacts() -> None:
 
 
 def test_public_api_no_correlation_when_disabled() -> None:
-    pytest.importorskip("opentelemetry.sdk._logs")
+    pytest.importorskip("opentelemetry.sdk.logs")
     import logging
 
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import (
-        InMemoryLogExporter,
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import (
+        InMemoryLogRecordExporter,
         SimpleLogRecordProcessor,
     )
 
     from azure_functions_logging import get_logger, logging_context
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(level=logging.INFO, logger_provider=provider)
