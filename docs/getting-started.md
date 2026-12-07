@@ -7,7 +7,10 @@ Function App. No subscription, Collector or exporter is required for the local r
 
 Python **3.11–3.14** and a fresh virtual environment. The example was run on Python
 3.11 with the **published PyPI 0.13.4** wheel on 7 December 2026, outside the checkout.
-The GitHub v0.17.0 release was not available from PyPI at that check.
+This is a historical reproduction baseline: public PyPI metadata lists 0.16.0,
+not 0.13.4, as latest on that date; GitHub lists v0.17.0. See the
+[availability table](installation.md#published-api-availability) before copying
+advanced APIs or diagnosing an index that still returns 0.13.4.
 
 ## Install the Package
 
@@ -100,9 +103,10 @@ See [deployment](deployment.md) before running a host; no live host is claimed a
 - Expecting invocation fields outside the scope or on unconfigured handlers.
 - Logging raw request bodies/headers or secrets in messages, context or `extra`.
 - Installing a second SDK/exporter without checking the host's existing path.
-- Copying source-only APIs into PyPI 0.13.4: `configure_secure_redaction`,
-  `attach_secure_redaction`, `bind_context`, `IsolatedHandler` and
-  `JsonFormatter(profile=...)` are **unreleased/main relative to that wheel**.
+- Assuming all source APIs are in every wheel: the 0.16.0 wheel includes
+  `configure_secure_redaction`, `attach_secure_redaction` and `IsolatedHandler`,
+  but the pinned 0.13.4 wheel does not. `bind_context` and
+  `JsonFormatter(profile=...)` are absent in both checked wheels.
 
 ## Next Steps
 
