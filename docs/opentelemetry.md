@@ -1,5 +1,7 @@
 # OpenTelemetry trace correlation
 
+<a id="what-this-feature-does-not-do"></a>
+
 **Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.**
 This package enriches stdlib log records and can activate an existing host trace
 context. It is not an exporter, instrumentation SDK, Collector or ingestion service.
@@ -154,7 +156,7 @@ Per-call activation wins over the default selected by
    sensitive data. Use allowlisted synthetic data while verifying coverage.
 4. Enter the invocation scope, emit, leave the scope, and check cleanup.
 
-**Unreleased/main relative to PyPI 0.13.4:** the source recommendation is
+**Available in PyPI 0.16.0, absent in the historical 0.13.4 baseline:** the recommendation is
 `configure_secure_redaction()` **after exporter setup and package setup**.
 It protects current handlers; late handlers are reconciled at the next invocation
 entry. Protect a handler added mid-invocation using `attach_secure_redaction`
@@ -177,15 +179,15 @@ Apply redaction to every outgoing handler, not just a parent logger. Review nest
 versions retain the same nested types. `AttributeFlattenFilter` is an explicit,
 mutating shape transformation, not a transport adapter or redaction substitute.
 
-In source, `IsolatedHandler` copies a record before wrapper filters mutate it,
+`IsolatedHandler` copies a record before wrapper filters mutate it,
 keeping sibling JSON output independent. Register the wrapper **instead of** the
-target or you emit twice. This API is **unreleased/main relative to PyPI 0.13.4**.
+target or you emit twice. This API is **available in PyPI 0.16.0, absent in 0.13.4**.
 No new third-party isolation example is introduced here; the existing
 [noise-control page](examples/third_party_noise_control.md) retains its URL.
 
 ## Optional semantic JSON profile
 
-**Unreleased/main relative to PyPI 0.13.4:** `JsonFormatter(profile="otel")`
+**Source-only relative to both checked wheels (0.13.4 and 0.16.0):** `JsonFormatter(profile="otel")`
 changes only serialized JSON, not SDK providers/resources or native log attributes.
 The default JSON schema is unchanged. Current source maps:
 
@@ -228,7 +230,7 @@ The existing [Azure Monitor app](https://github.com/yeongseon/azure-functions-lo
 demonstrates one caller-owned exporter choice. Its offline smoke uses an
 in-memory replacement for Azure Monitor setup. That verifies local handler
 wiring, not Azure transport, authentication, batching, retries or ingestion.
-The example's legacy manual-filter configuration is not the newer source preset.
+The example's legacy manual-filter configuration is not the preset available in 0.16.0.
 
 ## Verified in Azure Application Insights
 
