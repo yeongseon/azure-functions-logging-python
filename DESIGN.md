@@ -225,7 +225,10 @@ This path is opt-in. Existing filters retain their in-place behavior, and
 
 The site uses the existing Material for MkDocs primitives, not a custom design
 system. Keep its default/slate palettes, typography, spacing, navigation, tables,
-code-copy controls and focus behavior; no new CSS/JS or frontend dependency.
+code-copy controls and focus behavior; no new frontend dependency or stylesheet.
+The existing Mermaid initializer selects Mermaid's built-in `default`/`dark`
+theme for the Material palette and re-renders preserved source on palette changes.
+Do not hard-code light node fills that override these shared theme roles.
 
 - **Reader/action:** a first-time Function author should find **Run the Quickstart**
   first, then understand pipeline ownership, then find API/help. The primary
