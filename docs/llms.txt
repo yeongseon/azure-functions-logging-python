@@ -1,8 +1,12 @@
 # Azure Functions Logging
 
-> Developer-friendly structured logging helpers for Azure Functions Python.
+> Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
 
-Part of the **Azure Functions Python DX Toolkit**. Drop-in structured (JSON) logging with context injection and binding for Azure Functions Python, so logs are queryable in Application Insights without boilerplate. Install from PyPI with `pip install azure-functions-logging`.
+Structured JSON/context enrichment for stdlib logging, not an exporter or tracing
+SDK. Backend ingestion is caller/platform owned. Install from PyPI with
+`pip install azure-functions-logging`. On 2026-12-07 PyPI served 0.13.4 while
+GitHub listed v0.17.0. The site API reference includes unreleased/main APIs relative
+to that wheel; the Quickstart was run against the published package.
 
 ## Getting Started
 - [Installation](https://yeongseon.dev/azure-functions-python/logging/installation/): Install the package.
