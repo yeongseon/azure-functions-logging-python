@@ -23,9 +23,11 @@ Application Insights에 종속되지 않으며 exporter/tracing SDK를 제공하
 ## 검증된 첫 실행
 
 유지보수 중인 pre-1.0 프로젝트입니다. Python 3.11–3.14 / Functions Python v2
-프로그래밍 모델 대상입니다. 2026-12-07 확인: PyPI 최신 배포는 **0.13.4**,
-GitHub 최신 Release는 v0.17.0입니다. 소스 전용 `configure_secure_redaction`,
-`bind_context`, `IsolatedHandler`, JSON `profile`은 0.13.4에 없습니다.
+프로그래밍 모델 대상입니다. 2026-12-07 공개 PyPI 메타데이터의 최신 배포는
+**0.16.0**(11월 1일 업로드), GitHub 최신 Release는 v0.17.0입니다.
+아래는 **0.13.4에 고정한 과거 재현**입니다. `configure_secure_redaction`,
+`attach_secure_redaction`, `IsolatedHandler`는 0.16.0에는 있지만 0.13.4에는 없습니다.
+`bind_context`와 JSON `profile`은 확인한 두 wheel 모두에 없습니다.
 
 ```bash
 python -m pip install azure-functions-logging==0.13.4
