@@ -52,10 +52,11 @@ Start with `setup_logging`, `get_logger` and `logging_context`. Defer record
 factories, manual tokens and custom handler transformations until you need them.
 Never log raw request data or credentials; redaction is opt-in and not blanket PII detection.
 
-**Publication boundary (7 December 2026):** PyPI served 0.13.4 while GitHub listed
-v0.17.0. The API reference is built from source. Secure-redaction preset,
-`bind_context`, `IsolatedHandler` and semantic JSON profile guidance is
-**unreleased/main relative to PyPI 0.13.4**. See [installation](installation.md).
+**Publication boundary (7 December 2026):** public PyPI metadata lists 0.16.0;
+GitHub lists v0.17.0. The first-run reproduction is pinned to historical 0.13.4.
+Secure-redaction presets and `IsolatedHandler` are available in the 0.16.0 wheel,
+not 0.13.4. `bind_context` and the semantic JSON profile remain source-only relative
+to both checked wheels. See the [availability table](installation.md#published-api-availability).
 
 ## Documentation Map
 
