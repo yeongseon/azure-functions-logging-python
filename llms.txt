@@ -2,10 +2,11 @@
 
 > Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
 
-Source reference: on 2026-12-07 PyPI served 0.13.4, not the GitHub v0.17.0 release.
-`configure_secure_redaction`, `attach_secure_redaction`, `bind_context`,
-`IsolatedHandler` and `JsonFormatter(profile=...)` are unreleased/main relative to
-that wheel. Use the published-package Quickstart before copying source-only APIs.
+Source reference: on 2026-12-07 public PyPI metadata lists 0.16.0; GitHub lists v0.17.0.
+The historical Quickstart reproduction is pinned to 0.13.4.
+`configure_secure_redaction`, `attach_secure_redaction` and `IsolatedHandler` are
+available in 0.16.0, absent in 0.13.4. `bind_context` and `JsonFormatter(profile=...)`
+are source-only relative to both checked wheels. See the installation availability table.
 
 ## Package Info
 
