@@ -7,6 +7,14 @@ declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped 
 
 ## Using pip
 
+**Verified 7 December 2026:** `pip index versions azure-functions-logging` returned
+0.13.4 as latest, while GitHub's latest release was v0.17.0. The
+[Quickstart](getting-started.md) was executed against PyPI 0.13.4 in a fresh Python
+3.11 environment. This site includes source reference material: secure-redaction
+preset, `bind_context`, `IsolatedHandler` and semantic JSON profile APIs are
+**unreleased/main relative to that wheel**. Source dependency caps shown in the
+SDK compatibility guide likewise do not retroactively change wheel metadata.
+
 Install from PyPI:
 
 ```bash
