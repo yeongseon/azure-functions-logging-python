@@ -1,6 +1,11 @@
 # azure-functions-logging
 
-> Structured logging for Azure Functions Python — invocation-aware, Application Insights-ready, zero breaking changes.
+> Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
+
+Source reference: on 2026-12-07 PyPI served 0.13.4, not the GitHub v0.17.0 release.
+`configure_secure_redaction`, `attach_secure_redaction`, `bind_context`,
+`IsolatedHandler` and `JsonFormatter(profile=...)` are unreleased/main relative to
+that wheel. Use the published-package Quickstart before copying source-only APIs.
 
 ## Package Info
 
@@ -13,15 +18,17 @@
 
 ## What It Does
 
-Surfaces `invocation_id`, detects cold starts, warns on `host.json` misconfig, and outputs Application Insights-ready structured logs — without replacing Python's standard `logging`.
+Enriches stdlib logging with invocation fields and structured JSON. No exporter,
+ingestion service, Collector or recording spans are provided; Application Insights
+is only one optional destination. Cold start means process-first context entry.
 
 Key features:
 - **Invocation context** — auto-injects `invocation_id`, `function_name`, `cold_start` into every log
-- **Structured JSON output** — Application Insights-ready NDJSON format for production
+- **Structured JSON output** — NDJSON; downstream parsing is pipeline-specific, not automatic OTLP
 - **Noise control** — `SamplingFilter` rate-limits chatty third-party loggers
 - **PII protection** — `RedactionFilter` masks sensitive fields before they reach log aggregation
 - **Root logger contract** — in Azure/Core Tools mode, no handlers are added; `ContextFilter` is installed on existing root handlers and on the root logger itself (so direct calls on the root logger carry context). To guarantee coverage for records that propagate from named child loggers to handlers attached later, pass `use_record_factory=True` to `setup_logging()`. In standalone mode (`logger_name=None`), the root logger's level is set and a `StreamHandler` is added if none exist.
-- **Zero runtime dependency** — on azure-functions (works with any context-like object)
+- **Required runtime dependency** — azure-functions>=1.21.0; context extraction is duck-typed. The optional [otel] extra adds the OTel API, not an exporter.
 
 ## Core API
 

@@ -1,6 +1,12 @@
 # azure-functions-logging — Full LLM Reference
 
-> Structured logging for Azure Functions Python — invocation-aware, Application Insights-ready, zero breaking changes.
+> Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
+
+Source API reference, not a PyPI availability guarantee. On 2026-12-07 PyPI served
+0.13.4 while GitHub listed v0.17.0. `configure_secure_redaction`,
+`attach_secure_redaction`, `bind_context`, `IsolatedHandler` and semantic JSON
+`profile` are unreleased/main relative to that wheel. No exporter, Collector,
+ingestion service or recording spans are supplied. Application Insights is optional.
 
 ## Package Info
 
