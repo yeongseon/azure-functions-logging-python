@@ -39,10 +39,11 @@ import pytest
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-pytest.importorskip("opentelemetry.sdk._logs")
+pytest.importorskip("opentelemetry.sdk.logs")
 
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler  # noqa: E402
-from opentelemetry.sdk._logs.export import (  # noqa: E402
+from opentelemetry.instrumentation.logging.handler import LoggingHandler  # noqa: E402
+from opentelemetry.sdk.logs import LoggerProvider  # noqa: E402
+from opentelemetry.sdk.logs.export import (  # noqa: E402
     InMemoryLogRecordExporter,
     SimpleLogRecordProcessor,
 )
@@ -77,7 +78,7 @@ def _make_context(trace_parent: str | None = _TRACEPARENT) -> SimpleNamespace:
 def otel_logger() -> Iterator[tuple[logging.Logger, InMemoryLogRecordExporter]]:
     """A logger wired to an in-memory OTel ``LoggingHandler``."""
     provider = LoggerProvider()
-    exporter = InMemoryLogRecordExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(logger_provider=provider)
 

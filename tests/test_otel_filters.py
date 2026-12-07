@@ -23,20 +23,14 @@ from typing import Any
 
 import pytest
 
-pytest.importorskip("opentelemetry.sdk._logs")
+pytest.importorskip("opentelemetry.sdk.logs")
 
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler  # noqa: E402
-
-try:  # exporter was renamed; logs API is not yet stable
-    from opentelemetry.sdk._logs.export import (  # noqa: E402
-        InMemoryLogRecordExporter as _InMemoryExporter,
-    )
-except ImportError:  # pragma: no cover - depends on installed SDK version
-    from opentelemetry.sdk._logs.export import (  # noqa: E402
-        InMemoryLogExporter as _InMemoryExporter,
-    )
-
-from opentelemetry.sdk._logs.export import SimpleLogRecordProcessor  # noqa: E402
+from opentelemetry.instrumentation.logging.handler import LoggingHandler  # noqa: E402
+from opentelemetry.sdk.logs import LoggerProvider  # noqa: E402
+from opentelemetry.sdk.logs.export import (  # noqa: E402
+    InMemoryLogRecordExporter,
+    SimpleLogRecordProcessor,
+)
 
 from azure_functions_logging import (  # noqa: E402
     AttributeFlattenFilter,
@@ -50,7 +44,7 @@ class _OtelPipeline:
 
     def __init__(self, logger_name: str) -> None:
         self._provider = LoggerProvider()
-        self._exporter = _InMemoryExporter()  # type: ignore[no-untyped-call]
+        self._exporter = InMemoryLogRecordExporter()
         self._provider.add_log_record_processor(SimpleLogRecordProcessor(self._exporter))
         self.handler = LoggingHandler(logger_provider=self._provider)
         self.logger = logging.getLogger(logger_name)
