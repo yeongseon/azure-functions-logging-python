@@ -17,8 +17,45 @@
 
 > ℹ️ 이 번역은 커뮤니티가 관리하는 참고용 문서로, 최신 [English README](README.md)보다 뒤처질 수 있습니다. 정확한 최신 정보는 영어 원문을 기준으로 하세요.
 
-**Azure Functions Python v2를 위한 호출(invocation) 인지 가능한 관측성(observability).**
-`invocation_id`를 노출하고, cold start를 감지하며, `host.json` 설정 오류를 경고하고, Application Insights에 바로 사용 가능한 구조화된 로그를 출력합니다 — Python 표준 `logging`을 대체하지 않습니다.
+**호출 컨텍스트를 인지하는 구조화된 벤더 중립 로깅 — Azure Functions Python.**
+Application Insights에 종속되지 않으며 exporter/tracing SDK를 제공하지 않습니다.
+
+## 검증된 첫 실행
+
+유지보수 중인 pre-1.0 프로젝트입니다. Python 3.11–3.14 / Functions Python v2
+프로그래밍 모델 대상입니다. 2026-12-07 확인: PyPI 최신 배포는 **0.13.4**,
+GitHub 최신 Release는 v0.17.0입니다. 소스 전용 `configure_secure_redaction`,
+`bind_context`, `IsolatedHandler`, JSON `profile`은 0.13.4에 없습니다.
+
+```bash
+python -m pip install azure-functions-logging==0.13.4
+```
+
+새 로컬 환경에서 `first_log.py`로 저장하고 `python first_log.py`로 실행하세요:
+
+```python
+from types import SimpleNamespace
+
+from azure_functions_logging import get_logger, logging_context, setup_logging
+
+setup_logging(format="json")
+logger = get_logger("orders")
+context = SimpleNamespace(invocation_id="demo-invocation", function_name="orders")
+
+with logging_context(context):
+    logger.info("Order accepted", order_id="demo-order")
+```
+
+실제 캡처 (`WEBSITE_INSTANCE_ID=demo-worker`, `FUNCTIONS_WORKER_RUNTIME` 미설정):
+
+```json
+{"timestamp": "2026-12-07T09:40:40.273683+00:00", "level": "INFO", "logger": "orders", "message": "Order accepted", "invocation_id": "demo-invocation", "function_name": "orders", "trace_id": null, "span_id": null, "cold_start": true, "host_instance_id": "demo-worker", "exception": null, "extra": {"order_id": "demo-order"}}
+```
+
+시간/워커 ID는 달라집니다. 합성 컨텍스트의 로컬 출력이며 Azure 수집 검증이 아닙니다.
+[최신 Quickstart](https://yeongseon.dev/azure-functions-python/logging/getting-started/) ·
+[호환성](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
+**아래는 이전 번역입니다. 최신 동작과 설정은 영어 원문을 우선하세요.**
 
 ---
 

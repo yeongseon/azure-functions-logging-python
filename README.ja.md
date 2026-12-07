@@ -17,8 +17,45 @@
 
 > ℹ️ この翻訳はコミュニティによる参考用であり、最新の [English README](README.md) より古い場合があります。正確な最新情報は英語版を参照してください。
 
-**Azure Functions Python v2 のための、呼び出し（invocation）認識可能なオブザーバビリティ。**
-`invocation_id` を表面化し、コールドスタートを検出し、`host.json` の設定不備を警告し、Application Insights にすぐに使える構造化ログを出力します — Python 標準の `logging` を置き換えることなく。
+**Azure Functions Python のための、呼び出しを認識する構造化されたベンダー中立のロギング。**
+Application Insights に依存せず、exporter/tracing SDK は提供しません。
+
+## 検証済みの最初の実行
+
+保守中の pre-1.0 プロジェクトです。Python 3.11–3.14 / Functions Python v2
+プログラミングモデルが対象です。2026-12-07 確認: PyPI 最新配布は **0.13.4**、
+GitHub 最新 Release は v0.17.0。ソース限定の `configure_secure_redaction`、
+`bind_context`、`IsolatedHandler`、JSON `profile` は 0.13.4 にありません。
+
+```bash
+python -m pip install azure-functions-logging==0.13.4
+```
+
+新しいローカル環境で `first_log.py` として保存し、`python first_log.py` で実行します:
+
+```python
+from types import SimpleNamespace
+
+from azure_functions_logging import get_logger, logging_context, setup_logging
+
+setup_logging(format="json")
+logger = get_logger("orders")
+context = SimpleNamespace(invocation_id="demo-invocation", function_name="orders")
+
+with logging_context(context):
+    logger.info("Order accepted", order_id="demo-order")
+```
+
+実際の出力 (`WEBSITE_INSTANCE_ID=demo-worker`、`FUNCTIONS_WORKER_RUNTIME` 未設定):
+
+```json
+{"timestamp": "2026-12-07T09:40:40.273683+00:00", "level": "INFO", "logger": "orders", "message": "Order accepted", "invocation_id": "demo-invocation", "function_name": "orders", "trace_id": null, "span_id": null, "cold_start": true, "host_instance_id": "demo-worker", "exception": null, "extra": {"order_id": "demo-order"}}
+```
+
+時刻/ワーカー ID は変わります。合成コンテキストのローカル出力で、Azure への取り込み検証ではありません。
+[最新 Quickstart](https://yeongseon.dev/azure-functions-python/logging/getting-started/) ·
+[互換性](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/)。
+**以下は以前の翻訳です。現在の設定・動作は英語版を優先してください。**
 
 ---
 
