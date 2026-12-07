@@ -212,9 +212,9 @@ def test_severity_number_table(levelno: int, expected: int) -> None:
 
 
 def test_severity_number_matches_the_otel_sdk_when_installed() -> None:
-    internal = pytest.importorskip("opentelemetry.sdk._logs._internal")
+    log_utils = pytest.importorskip("opentelemetry.instrumentation.log_utils")
     for levelno in range(0, 120):
-        assert severity_number(levelno) == int(internal.std_to_otel(levelno).value), levelno
+        assert severity_number(levelno) == int(log_utils.std_to_otel(levelno).value), levelno
 
 
 def test_profile_needs_no_opentelemetry_import(monkeypatch: pytest.MonkeyPatch) -> None:

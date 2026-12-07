@@ -643,15 +643,19 @@ class TestOtelApp:
         this proves the app's wiring order, trace activation and redaction, and
         nothing about delivery to Azure Monitor.
         """
-        pytest.importorskip("opentelemetry.sdk._logs")
+        pytest.importorskip("opentelemetry.sdk.logs")
         import sys
         import types
 
         import azure.functions as func
-        from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-        from opentelemetry.sdk._logs.export import InMemoryLogExporter, SimpleLogRecordProcessor
+        from opentelemetry.instrumentation.logging.handler import LoggingHandler
+        from opentelemetry.sdk.logs import LoggerProvider
+        from opentelemetry.sdk.logs.export import (
+            InMemoryLogRecordExporter,
+            SimpleLogRecordProcessor,
+        )
 
-        exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+        exporter = InMemoryLogRecordExporter()
         provider = LoggerProvider()
         provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
         calls: list[str] = []

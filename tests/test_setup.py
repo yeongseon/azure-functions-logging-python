@@ -277,10 +277,11 @@ def test_setup_logging_warns_on_otel_formatter_conflict() -> None:
 
 
 def test_setup_logging_leaves_real_otel_handler_body_unformatted() -> None:
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import InMemoryLogExporter, SimpleLogRecordProcessor
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(logger_provider=provider)
@@ -302,17 +303,18 @@ def test_setup_logging_leaves_real_otel_handler_body_unformatted() -> None:
 
 
 def test_setup_logging_leaves_inherited_otel_handler_body_unformatted() -> None:
-    """Regression (#581): an application subclass of the real SDK
+    """Regression (#581): an application subclass of the real contrib
     LoggingHandler is still a genuine OTel handler and must keep its
     structured body -- detection must not be limited to the exact
     concrete-class module, which misses inheritance entirely."""
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import InMemoryLogExporter, SimpleLogRecordProcessor
+    from opentelemetry.instrumentation.logging.handler import LoggingHandler
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 
     class ApplicationLoggingHandler(LoggingHandler):
         pass
 
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = ApplicationLoggingHandler(logger_provider=provider)
@@ -331,9 +333,9 @@ def test_setup_logging_leaves_inherited_otel_handler_body_unformatted() -> None:
             setup_logging(functions_formatter=logging.Formatter('{"message":"%(message)s"}'))
         logging.getLogger("afl.test.otel.inherited.body").warning({"event": "after", "count": 1})
 
-        # The inherited OTel handler's native structured body survives --
-        # it must NOT have been formatted into a JSON string.
-        assert exporter.get_finished_logs()[0].log_record.body == {"event": "after", "count": 1}
+        # The contrib handler renders msg with getMessage(); setup must not
+        # replace that native body with the supplied JSON formatter's output.
+        assert exporter.get_finished_logs()[0].log_record.body == "{'event': 'after', 'count': 1}"
         # A coexisting normal (non-OTel) handler on the same root logger
         # still receives the Functions formatter.
         assert plain_stream.formatter is not None

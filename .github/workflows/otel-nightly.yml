@@ -1,8 +1,8 @@
 name: OTel Nightly (latest opentelemetry-*)
 
 # Catches breakage from OpenTelemetry upgrades early — in particular the
-# private `opentelemetry.sdk._logs` import used only by the OTel test suite
-# (tests/test_otel_contract.py). Runtime code imports only stable public APIs.
+# SDK logs API and contrib LoggingHandler used only by the OTel test suite.
+# Runtime code imports only stable public APIs.
 
 on:
   schedule:
@@ -35,8 +35,9 @@ jobs:
         run: |
           pip install --upgrade \
             "opentelemetry-api" \
-            "opentelemetry-sdk"
-          pip show opentelemetry-api opentelemetry-sdk | grep -E "^(Name|Version):"
+            "opentelemetry-sdk" \
+            "opentelemetry-instrumentation-logging"
+          pip show opentelemetry-api opentelemetry-sdk opentelemetry-instrumentation-logging | grep -E "^(Name|Version):"
 
       - name: Run OTel-focused test suite
         env:

@@ -4,8 +4,9 @@ import io
 import json
 import logging
 
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import InMemoryLogExporter, SimpleLogRecordProcessor
+from opentelemetry.instrumentation.logging.handler import LoggingHandler
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 
 from azure_functions_logging import JsonFormatter, RedactionFilter
 
@@ -54,7 +55,7 @@ def test_json_formatter_preserves_sanitized_cached_exception_text() -> None:
 
 
 def test_otel_handler_preserves_sanitized_exception_attributes() -> None:
-    exporter = InMemoryLogExporter()  # type: ignore[no-untyped-call]
+    exporter = InMemoryLogRecordExporter()
     provider = LoggerProvider()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     handler = LoggingHandler(logger_provider=provider)

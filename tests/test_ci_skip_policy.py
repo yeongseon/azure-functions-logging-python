@@ -78,7 +78,7 @@ import pytest
 
 class MissingModule(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname == 'opentelemetry.sdk._logs':
+        if fullname == 'opentelemetry.sdk.logs':
             raise ModuleNotFoundError('simulated removed upstream module', name=fullname)
 
 sys.meta_path.insert(0, MissingModule())
