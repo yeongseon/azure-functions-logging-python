@@ -31,11 +31,13 @@ def setup_logging(
 
 ## Secure production configuration
 
-**Unreleased/main relative to PyPI 0.13.4 (checked 7 December 2026).** That wheel
-does not export `configure_secure_redaction`, `attach_secure_redaction` or
-`IsolatedHandler`. The following preset guidance describes source APIs, not a
-working 0.13.4 installation. Published 0.13.4 has the explicitly configured
-`RedactionFilter`; default setup does not redact.
+**Published API boundary (checked 7 December 2026).** The current PyPI 0.16.0 wheel
+exports `configure_secure_redaction`, `attach_secure_redaction` and
+`IsolatedHandler`. The historical 0.13.4 Quickstart baseline does not; it has the
+explicitly configured `RedactionFilter`. The reference below describes current
+source behavior; API availability alone does not certify every preset detail
+against older wheels. See the [availability table](installation.md#published-api-availability).
+Default setup does not redact.
 
 Redaction is **opt-in**. For Azure Functions host-managed handlers with structured
 JSON output, the recommended startup call is:
