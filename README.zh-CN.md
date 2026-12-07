@@ -23,9 +23,11 @@
 ## 已验证的首次运行
 
 项目仍在维护，处于 pre-1.0，面向 Python 3.11–3.14 / Functions Python v2 编程模型。
-2026-12-07 检查：PyPI 最新发行版为 **0.13.4**，GitHub 最新 Release 为 v0.17.0。
-源码中的 `configure_secure_redaction`、`bind_context`、`IsolatedHandler`、JSON
-`profile` 不在 0.13.4 中。
+2026-12-07 公开 PyPI 元数据列出的最新版为 **0.16.0**（11 月 1 日上传），
+GitHub 最新 Release 为 v0.17.0。以下是**固定 0.13.4 的历史复现**。
+`configure_secure_redaction`、`attach_secure_redaction` 和 `IsolatedHandler`
+在 0.16.0 中可用，但不在 0.13.4 中。`bind_context` 和 JSON `profile`
+在所检查的两个 wheel 中均不可用。
 
 ```bash
 python -m pip install azure-functions-logging==0.13.4
