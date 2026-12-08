@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import copy
 import json
 import logging
 import os
@@ -316,6 +317,50 @@ def _is_otel_logging_handler(handler: logging.Handler) -> bool:
     return any(
         (klass.__module__ or "").startswith("opentelemetry.") for klass in type(handler).__mro__
     )
+
+
+_RESERVED_RECORD_KEYS = frozenset(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {
+    "message",
+    "asctime",
+    "taskName",
+}
+_OTEL_GUARD_MARKER = "_azure_functions_logging_none_guard"
+
+
+def _guard_otel_none_attributes(handler: logging.Handler) -> None:
+    """Hide ``None``-valued extra attributes from an OpenTelemetry handler's ``emit``.
+
+    ``ContextFilter`` sets unset context fields to ``None`` on the record (a public
+    contract for formatters). OpenTelemetry's SDK ``LoggingHandler`` before 1.33
+    logs a warning for every ``None`` attribute; that warning reaches the same root
+    handler, whose filter adds ``None`` again, recursing until ``RecursionError``
+    (#762). Only that handler's ``emit`` receives a shallow copy of the record
+    without the placeholders; the original (shared with other handlers and threads)
+    is never mutated. A subclass that overrides ``handle()`` and bypasses ``emit``
+    is not covered. Idempotent and a no-op for non-OpenTelemetry handlers.
+    """
+    if not _is_otel_logging_handler(handler) or getattr(handler, _OTEL_GUARD_MARKER, False):
+        return
+    emit = handler.emit
+
+    def guarded_emit(record: logging.LogRecord) -> None:
+        if not any(
+            value is None and key not in _RESERVED_RECORD_KEYS
+            for key, value in record.__dict__.items()
+        ):
+            emit(record)
+            return
+        clean = copy.copy(record)
+        for key in [
+            key
+            for key, value in clean.__dict__.items()
+            if value is None and key not in _RESERVED_RECORD_KEYS
+        ]:
+            del clean.__dict__[key]
+        emit(clean)
+
+    handler.emit = guarded_emit  # type: ignore[method-assign]
+    setattr(handler, _OTEL_GUARD_MARKER, True)
 
 
 def _has_otel_logging_handler(logger: logging.Logger) -> bool:

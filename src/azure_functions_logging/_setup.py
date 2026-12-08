@@ -22,6 +22,7 @@ from ._context import (
 )
 from ._formatter import ColorFormatter
 from ._host_config import (
+    _guard_otel_none_attributes,
     _is_otel_logging_handler,
     warn_host_json_level_conflict,
     warn_otel_logging_misconfig,
@@ -78,6 +79,7 @@ def _reconcile_azure_handlers() -> None:
                     continue
                 if context_filter not in handler.filters:
                     handler.addFilter(context_filter)
+                _guard_otel_none_attributes(handler)
                 configured.add(handler)
 
 
@@ -277,6 +279,7 @@ def setup_logging(
                     handler.setFormatter(functions_formatter)
                 if context_filter is not None:
                     handler.addFilter(context_filter)
+                _guard_otel_none_attributes(handler)
                 configured_handlers.add(handler)
             # Install the filter on the root logger itself so records emitted
             # directly on the root logger also carry context. This does NOT
@@ -322,5 +325,6 @@ def setup_logging(
                 # Add filter to existing handlers
                 for handler in target.handlers:
                     handler.addFilter(context_filter)
+                    _guard_otel_none_attributes(handler)
 
             _configured_loggers.add(logger_name)
