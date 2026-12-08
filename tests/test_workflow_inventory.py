@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 import re
 from typing import Any
@@ -12,6 +13,14 @@ import yaml
 _ROOT = Path(__file__).resolve().parent.parent
 _WORKFLOWS = _ROOT / ".github" / "workflows"
 _DOC = _ROOT / "docs" / "ci-inventory.md"
+
+
+@cache
+def _parsed_workflows() -> dict[str, Any]:
+    return {
+        path.name: yaml.safe_load(path.read_text(encoding="utf-8"))
+        for path in sorted(_WORKFLOWS.glob("*.yml"))
+    }
 
 
 def _doc() -> str:
@@ -47,13 +56,12 @@ def test_inventory_lists_exactly_the_workflow_files() -> None:
 @pytest.mark.parametrize("context", _required_contexts())
 def test_required_context_is_reported_by_a_pull_request_workflow(context: str) -> None:
     reporters = []
-    for path in sorted(_WORKFLOWS.glob("*.yml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for name, data in _parsed_workflows().items():
         if not _triggers(data) & {"pull_request", "pull_request_target"}:
             continue
         for job_id, job in data["jobs"].items():
             if context in {job_id, str(job.get("name", job_id))}:
-                reporters.append(f"{path.name}:{job_id}")
+                reporters.append(f"{name}:{job_id}")
     assert reporters, f"no pull_request workflow job reports required check {context!r}"
 
 

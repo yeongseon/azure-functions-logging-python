@@ -599,36 +599,38 @@ def test_redaction_filter_field_setattr_error_does_not_stop_subsequent_field_red
 # ---------------------------------------------------------------------------
 
 
-def test_redaction_filter_masks_access_token() -> None:
-    flt = RedactionFilter()
+_DEFAULT_SENSITIVE_KEY_SAMPLES = [
+    ("access_token", "eyJ..."),
+    ("refresh_token", "rt_abc"),
+    ("client_secret", "cs_xyz"),
+    ("connection_string", "DefaultEndpointsProtocol=https;AccountName=..."),
+    ("pwd", "hunter2"),
+    ("id_token", "eyJ..."),
+    ("auth", "Basic abc123"),
+    ("secret_key", "sk_live_xxx"),
+    ("subscription_key", "abc123"),
+    ("conn_str", "Server=tcp:..."),
+    ("sas_token", "sv=2021-12-02&ss=b..."),
+    ("x_functions_key", "host_key_abc"),
+    ("function_key", "func_key_xyz"),
+    ("master_key", "_master_abc"),
+    ("private_key", "-----BEGIN RSA PRIVATE KEY-----"),
+    ("credential", "client_id:client_secret"),
+    ("account_key", "base64encodedkey=="),
+    ("access_key", "AKIAIOSFODNN7EXAMPLE"),
+]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    _DEFAULT_SENSITIVE_KEY_SAMPLES,
+    ids=[k for k, _ in _DEFAULT_SENSITIVE_KEY_SAMPLES],
+)
+def test_redaction_filter_masks_default_sensitive_key(key: str, value: str) -> None:
     record = _make_record()
-    setattr(record, "access_token", "eyJ...")
-    flt.filter(record)
-    assert getattr(record, "access_token") == "***"
-
-
-def test_redaction_filter_masks_refresh_token() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "refresh_token", "rt_abc")
-    flt.filter(record)
-    assert getattr(record, "refresh_token") == "***"
-
-
-def test_redaction_filter_masks_client_secret() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "client_secret", "cs_xyz")
-    flt.filter(record)
-    assert getattr(record, "client_secret") == "***"
-
-
-def test_redaction_filter_masks_connection_string() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "connection_string", "DefaultEndpointsProtocol=https;AccountName=...")
-    flt.filter(record)
-    assert getattr(record, "connection_string") == "***"
+    setattr(record, key, value)
+    RedactionFilter().filter(record)
+    assert getattr(record, key) == "***"
 
 
 def test_redaction_filter_masks_new_keys_inside_nested_dict() -> None:
@@ -691,102 +693,6 @@ def test_redaction_filter_new_keys_case_insensitive() -> None:
 # ---------------------------------------------------------------------------
 # RedactionFilter — Azure-specific keys added in issue #169
 # ---------------------------------------------------------------------------
-
-
-def test_redaction_filter_masks_pwd() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "pwd", "hunter2")
-    flt.filter(record)
-    assert getattr(record, "pwd") == "***"
-
-
-def test_redaction_filter_masks_id_token() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "id_token", "eyJ...")
-    flt.filter(record)
-    assert getattr(record, "id_token") == "***"
-
-
-def test_redaction_filter_masks_auth() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "auth", "Basic abc123")
-    flt.filter(record)
-    assert getattr(record, "auth") == "***"
-
-
-def test_redaction_filter_masks_secret_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "secret_key", "sk_live_xxx")
-    flt.filter(record)
-    assert getattr(record, "secret_key") == "***"
-
-
-def test_redaction_filter_masks_subscription_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "subscription_key", "abc123")
-    flt.filter(record)
-    assert getattr(record, "subscription_key") == "***"
-
-
-def test_redaction_filter_masks_conn_str() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "conn_str", "Server=tcp:...")
-    flt.filter(record)
-    assert getattr(record, "conn_str") == "***"
-
-
-def test_redaction_filter_masks_sas_token() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "sas_token", "sv=2021-12-02&ss=b...")
-    flt.filter(record)
-    assert getattr(record, "sas_token") == "***"
-
-
-def test_redaction_filter_masks_x_functions_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "x_functions_key", "host_key_abc")
-    flt.filter(record)
-    assert getattr(record, "x_functions_key") == "***"
-
-
-def test_redaction_filter_masks_function_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "function_key", "func_key_xyz")
-    flt.filter(record)
-    assert getattr(record, "function_key") == "***"
-
-
-def test_redaction_filter_masks_master_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "master_key", "_master_abc")
-    flt.filter(record)
-    assert getattr(record, "master_key") == "***"
-
-
-def test_redaction_filter_masks_private_key() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "private_key", "-----BEGIN RSA PRIVATE KEY-----")
-    flt.filter(record)
-    assert getattr(record, "private_key") == "***"
-
-
-def test_redaction_filter_masks_credential() -> None:
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "credential", "client_id:client_secret")
-    flt.filter(record)
-    assert getattr(record, "credential") == "***"
 
 
 def test_redaction_filter_azure_keys_in_nested_dict() -> None:
@@ -896,24 +802,6 @@ def test_redaction_filter_hyphenated_key_in_nested_dict() -> None:
     result = getattr(record, "headers")
     assert result["X-Functions-Key"] == "***"
     assert result["Content-Type"] == "application/json"  # not sensitive
-
-
-def test_redaction_filter_masks_account_key() -> None:
-    """account_key is in the default sensitive keys set."""
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "account_key", "base64encodedkey==")
-    flt.filter(record)
-    assert getattr(record, "account_key") == "***"
-
-
-def test_redaction_filter_masks_access_key() -> None:
-    """access_key is in the default sensitive keys set."""
-    flt = RedactionFilter()
-    record = _make_record()
-    setattr(record, "access_key", "AKIAIOSFODNN7EXAMPLE")
-    flt.filter(record)
-    assert getattr(record, "access_key") == "***"
 
 
 def test_redaction_filter_constructor_normalizes_hyphenated_sensitive_keys() -> None:
