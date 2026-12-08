@@ -328,6 +328,31 @@ with logging_context(PartialContext()):
 
 ::: azure_functions_logging.with_context
 
+### Decorator Order and Shared Metadata
+
+Apply `@with_context` directly below the trigger/route decorator and above any other
+handler decorator that has its own signature requirements:
+
+```python
+@app.route(route="orders")
+@with_context
+def orders(req: func.HttpRequest, context: func.Context) -> func.HttpResponse: ...
+```
+
+- `@with_context` stores its payload under the `"logging"` key of the shared
+  `_azure_functions_metadata` carrier and keeps every other namespace (for example an
+  endpoint payload from a neighboring decorator) unchanged. The carrier is a new dict per
+  wrapped handler, so handlers stay independent; the original function is not modified.
+- The wrapper mirrors the handler signature, so a decorator applied outside it still binds
+  the same parameters. If another decorator requires a specific signature or rewrites it,
+  that decorator's requirement takes precedence: keep its documented position and make sure
+  the wrapped handler still declares the `context` parameter.
+- The `"logging"` key is also what lets sibling packages detect decorator order without
+  importing this package. A sibling that expects `@with_context` to wrap it, such as
+  `@validate_http`, may warn when it is applied above `@with_context`.
+- Sync and async handlers behave the same way. Both are pinned by
+  `tests/test_toolkit_metadata.py`.
+
 ## get_logging_metadata
 
 ::: azure_functions_logging.get_logging_metadata
