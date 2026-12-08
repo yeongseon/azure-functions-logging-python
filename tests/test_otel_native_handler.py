@@ -195,6 +195,57 @@ def test_unset_context_never_recurses_and_stays_none_for_other_handlers(
     assert record.trace_id is None
 
 
+def _fake_otel_handler_cls(received: list[Any], overrides_handle: bool) -> type[logging.Handler]:
+    class _Fake(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            received.append(record)
+
+    if overrides_handle:
+
+        def handle(self: logging.Handler, record: logging.LogRecord) -> bool:
+            return logging.Handler.handle(self, record)
+
+        _Fake.handle = handle  # type: ignore[method-assign]
+    _Fake.__module__ = "opentelemetry.fake"
+    return _Fake
+
+
+@pytest.mark.parametrize("overrides_handle", [False, True])
+def test_guard_emits_copy_and_leaves_shared_record_untouched(
+    clean_setup: Any, overrides_handle: bool
+) -> None:
+    # Given an OTel-module handler whose emit observes the shared record's state
+    received: list[Any] = []
+    handler = _fake_otel_handler_cls(received, overrides_handle)()
+    shared: list[Any] = []
+    during_emit: list[Any] = []
+
+    class _Probe(logging.Filter):
+        def filter(self, record: logging.LogRecord) -> bool:
+            shared.append(record)
+            return True
+
+    handler.addFilter(_Probe())
+    inner = handler.emit
+
+    def emit(record: logging.LogRecord) -> None:
+        # another thread holding the original would see this
+        during_emit.append("invocation_id" in shared[0].__dict__)
+        inner(record)
+
+    handler.emit = emit  # type: ignore[method-assign]
+    logging.getLogger().addHandler(handler)
+    setup_logging()
+    # When a record with unset context is logged
+    logging.getLogger("guard.copy").info("x")
+    # Then the handler got a copy without None attrs, the original kept them throughout
+    (seen,) = received
+    assert "invocation_id" not in seen.__dict__
+    assert seen is not shared[0]
+    assert during_emit == [True]
+    assert shared[0].invocation_id is None
+
+
 def test_host_context_alone_is_native_and_attribute_correlation(
     root_with_native: _Pipeline,
 ) -> None:

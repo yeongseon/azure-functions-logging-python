@@ -185,6 +185,15 @@ target or you emit twice. This API is **available in PyPI 0.16.0, absent in 0.13
 No new third-party isolation example is introduced here; the existing
 [noise-control page](examples/third_party_noise_control.md) retains its URL.
 
+## Unset context attributes are not exported
+
+`None`-valued context attributes (for example `invocation_id` outside an
+invocation) stay `None` on the record for formatters and other handlers, but are
+**not exported** by OpenTelemetry handlers: the handler's `emit` receives a
+shallow copy of the record without them (the shared record is never mutated).
+This avoids a `RecursionError` with `opentelemetry-sdk` older than 1.33. An
+OpenTelemetry handler subclass that bypasses `emit()` entirely is not covered.
+
 ## Optional semantic JSON profile
 
 **Source-only relative to both checked wheels (0.13.4 and 0.16.0):** `JsonFormatter(profile="otel")`

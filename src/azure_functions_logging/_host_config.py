@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import copy
 import json
 import logging
 import os
@@ -333,27 +334,30 @@ def _guard_otel_none_attributes(handler: logging.Handler) -> None:
     contract for formatters). OpenTelemetry's SDK ``LoggingHandler`` before 1.33
     logs a warning for every ``None`` attribute; that warning reaches the same root
     handler, whose filter adds ``None`` again, recursing until ``RecursionError``
-    (#762). Only that handler's ``emit`` sees the record without the placeholders;
-    they are restored afterwards, so other handlers and formatters are unaffected.
-    Idempotent and a no-op for non-OpenTelemetry handlers.
+    (#762). Only that handler's ``emit`` receives a shallow copy of the record
+    without the placeholders; the original (shared with other handlers and threads)
+    is never mutated. A subclass that overrides ``handle()`` and bypasses ``emit``
+    is not covered. Idempotent and a no-op for non-OpenTelemetry handlers.
     """
     if not _is_otel_logging_handler(handler) or getattr(handler, _OTEL_GUARD_MARKER, False):
         return
     emit = handler.emit
 
     def guarded_emit(record: logging.LogRecord) -> None:
-        attrs = record.__dict__
-        hidden = [
-            key
-            for key, value in attrs.items()
-            if value is None and key not in _RESERVED_RECORD_KEYS
-        ]
-        for key in hidden:
-            del attrs[key]
-        try:
+        if not any(
+            value is None and key not in _RESERVED_RECORD_KEYS
+            for key, value in record.__dict__.items()
+        ):
             emit(record)
-        finally:
-            attrs.update(dict.fromkeys(hidden))
+            return
+        clean = copy.copy(record)
+        for key in [
+            key
+            for key, value in clean.__dict__.items()
+            if value is None and key not in _RESERVED_RECORD_KEYS
+        ]:
+            del clean.__dict__[key]
+        emit(clean)
 
     handler.emit = guarded_emit  # type: ignore[method-assign]
     setattr(handler, _OTEL_GUARD_MARKER, True)
