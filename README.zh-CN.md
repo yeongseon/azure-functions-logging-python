@@ -17,8 +17,47 @@
 
 > ℹ️ 本翻译由社区维护，仅供参考，可能落后于最新的 [English README](README.md)。请以英文版为准。
 
-**面向 Azure Functions Python v2 的、感知调用（invocation-aware）的可观测性。**
-暴露 `invocation_id`，检测冷启动，对 `host.json` 错误配置发出警告，并输出可直接用于 Application Insights 的结构化日志 — 不替换 Python 标准 `logging`。
+**面向 Azure Functions Python 的调用感知、结构化、供应商中立日志。**
+不依赖 Application Insights，也不提供 exporter/tracing SDK。
+
+## 已验证的首次运行
+
+项目仍在维护，处于 pre-1.0，面向 Python 3.11–3.14 / Functions Python v2 编程模型。
+2026-12-07 公开 PyPI 元数据列出的最新版为 **0.16.0**（11 月 1 日上传），
+GitHub 最新 Release 为 v0.17.0。以下是**固定 0.13.4 的历史复现**。
+`configure_secure_redaction`、`attach_secure_redaction` 和 `IsolatedHandler`
+在 0.16.0 中可用，但不在 0.13.4 中。`bind_context` 和 JSON `profile`
+在所检查的两个 wheel 中均不可用。
+
+```bash
+python -m pip install azure-functions-logging==0.13.4
+```
+
+在全新本地环境保存为 `first_log.py`，执行 `python first_log.py`：
+
+```python
+from types import SimpleNamespace
+
+from azure_functions_logging import get_logger, logging_context, setup_logging
+
+setup_logging(format="json")
+logger = get_logger("orders")
+context = SimpleNamespace(invocation_id="demo-invocation", function_name="orders")
+
+with logging_context(context):
+    logger.info("Order accepted", order_id="demo-order")
+```
+
+真实输出（`WEBSITE_INSTANCE_ID=demo-worker`，未设置 `FUNCTIONS_WORKER_RUNTIME`）：
+
+```json
+{"timestamp": "2026-12-07T09:40:40.273683+00:00", "level": "INFO", "logger": "orders", "message": "Order accepted", "invocation_id": "demo-invocation", "function_name": "orders", "trace_id": null, "span_id": null, "cold_start": true, "host_instance_id": "demo-worker", "exception": null, "extra": {"order_id": "demo-order"}}
+```
+
+时间与 worker ID 会变化。这是合成上下文的本地输出，不证明 Azure 数据摄入。
+[最新 Quickstart](https://yeongseon.dev/azure-functions-python/logging/getting-started/) ·
+[兼容性](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/)。
+**以下是旧版翻译；当前配置和行为以英文版为准。**
 
 ---
 

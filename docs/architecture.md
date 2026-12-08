@@ -1,6 +1,8 @@
 # Architecture
 
-This document explains how `azure-functions-logging` is structured internally and why key design choices support Azure Functions production behavior.
+Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
+This page describes the checked-out source, not a guarantee that every API is in
+the latest PyPI wheel. The [Quickstart](getting-started.md) uses published 0.13.4.
 
 ## Design Objectives
 
@@ -102,45 +104,38 @@ This gives deterministic local behavior with minimal code.
 2. **Per-request** — `inject_context()` (or `@with_context`) captures invocation metadata into `contextvars` at the start of each function invocation.
 
 ```mermaid
-sequenceDiagram
-    participant Client as HTTP Client
-    participant Host as Azure Functions Host
-    participant Worker as Python Worker
-    participant Setup as setup_logging()
-    participant Handler as Function Handler
-    participant Ctx as inject_context()
-    participant Logger as FunctionLogger
-    participant CF as ContextFilter
-    participant Output as Log Output
-
-    rect rgb(240, 248, 255)
-    note over Worker,Setup: Startup (once per worker process)
-    Worker->>Setup: import → setup_logging()
-    Setup->>Setup: detect environment (FUNCTIONS_WORKER_RUNTIME)
-    alt Azure / Core Tools runtime
-        Setup->>Setup: install ContextFilter on existing host handlers
-    else Local standalone
-        Setup->>Setup: create StreamHandler + formatter
-    end
-    end
-
-    rect rgb(255, 248, 240)
-    note over Client,Output: Per Invocation
-    Client->>Host: HTTP Request
-    Host->>Worker: invoke with func.Context
-    Worker->>Handler: call function handler
-    Handler->>Ctx: inject_context(context)
-    Ctx->>Ctx: set contextvars (invocation_id, function_name, ...)
-    Handler->>Logger: logger.info("Processing...")
-    Logger->>CF: LogRecord passes through ContextFilter
-    CF->>CF: copy contextvars onto LogRecord
-    CF->>Output: enriched log → stdout / Application Insights
-    Handler-->>Worker: return HttpResponse
-    Worker-->>Host: response
-    end
+flowchart TD
+    A[Application in Python Worker] --> L[stdlib logging record]
+    C[Scoped invocation context] -.-> E[Context enrichment]
+    L --> E
+    E --> F[Handler filters and optional redaction]
+    F --> H[Worker host handler]
+    F --> S[User-configured OTel handler]
+    F --> J[Standalone stream handler]
+    H --> HF[Optional JSON formatter]
+    HF --> HOST[Functions Host pipeline]
+    S --> SDK[OTel SDK and exporter]
+    J --> JSON[JSON or color formatter]
+    JSON --> OUT[stderr or stdout]
+    HOST --> D[Configured destination]
+    HOST -. optional OTLP .-> COL[Optional OTel Collector]
+    SDK --> D
+    SDK -. optional OTLP .-> COL
+    COL --> D
 ```
 
-The host manages log shipping to Application Insights. This library enriches log records with invocation context but does not replace or bypass the host's log pipeline.
+These are **alternative/configurable paths**, not three handlers installed by this
+package. For a record factory, enrichment occurs at record creation; default
+`ContextFilter` enrichment runs at dispatch. Filters run before formatter/handler
+translation. Native OTel handlers translate record attributes through the SDK;
+they do not require a JSON formatter. In source, `_setup.py` explicitly skips
+`functions_formatter` for recognized OTel handlers.
+
+The Python Worker executes the application; the separate Functions Host owns
+triggers and platform telemetry. Native Functions logging may forward worker
+messages through the host. A caller-owned SDK may export directly instead.
+The Collector is optional and separately operated. Neither it nor a destination
+is implemented by this library. See the [integration choice table](opentelemetry.md).
 
 ## Context Propagation Model
 
@@ -152,11 +147,43 @@ Invocation metadata is carried through `contextvars`:
 - `span_id_var`
 - `cold_start_var`
 
-Benefits of `contextvars`:
+```mermaid
+flowchart TD
+    START[Worker imports application] --> INIT[Initialize logging once]
+    INIT --> ENTER[Invocation starts and enters scope]
+    ENTER --> SAVE[Save prior values and enrich context]
+    SAVE --> BODY[Handler logs through configured pipeline]
+    BODY --> ASYNC[Await retains current task context]
+    ASYNC --> NEST[Nested scope temporarily replaces values]
+    NEST --> RESTORE[Inner exit restores outer values]
+    RESTORE --> CLEAN[Return or exception restores prior context]
+    BODY -. explicit package snapshot .-> THREAD[Thread work]
+    THREAD --> TCLEAN[Thread wrapper restores its prior values]
+    TCLEAN --> CLEAN
+    CLEAN --> REUSE[Worker can accept another invocation]
+```
 
-- Thread-safe isolation.
-- Async task-safe isolation.
-- No need to pass context objects through deep call stacks.
+Verification basis: `_context.py` (`inject_context`, `logging_context`,
+`restore_context`, `propagate_context`), `_decorator.py`, and existing tests
+`test_context.py` / `test_otel_contract.py`. In particular, tests cover restoration
+after errors, nested restoration, async isolation, thread cleanup and OTel detach.
+
+- **Async:** context survives `await`; concurrently scoped tasks retain independent
+  values. A task inherits context when created, so do not leave invocation work
+  running after its intended lifetime.
+- **Thread:** ordinary thread-pool submission does not inherit these bindings.
+  Explicit package propagation snapshots package invocation fields and (in source)
+  bound fields, optionally setting worker `thread_local_storage.invocation_id`.
+  It does **not** copy arbitrary OTel active-span context. Package `trace_id`
+  attributes and an SDK log's native span IDs can therefore differ.
+- **Nested:** inner exit restores the outer scope, not necessarily empty values.
+  The process-wide first-entry flag is not reset when a scope exits.
+- **Cleanup:** tokens must be restored in the context that created them. The scoped
+  helpers perform restoration in `finally`; this is not a promise to clear detached
+  tasks, cached bound loggers or arbitrary application state.
+
+The contributor-owned thread comparison and context API organization remain
+separate work; this diagram describes existing behavior, not a new executor recipe.
 
 ## Context Enrichment Flow
 
@@ -167,35 +194,9 @@ Request-level flow:
 3. `ContextFilter` copies context variable values onto each `LogRecord`.
 4. Formatter reads enriched `LogRecord` attributes and outputs the message.
 
-```mermaid
-sequenceDiagram
-    participant Trigger as HTTP Trigger
-    participant Handler as Function Handler
-    participant CTX as inject_context()
-    participant Vars as contextvars
-    participant CF as ContextFilter
-    participant LRF as LogRecordFactory
-    participant Fmt as Formatter
-
-    Trigger->>Handler: invoke with func.Context
-    Handler->>CTX: inject_context(context)
-    CTX->>Vars: set invocation_id, function_name, trace_id, span_id, cold_start
-    Handler->>Handler: logger.info("Processing request")
-    alt default mode (ContextFilter)
-        Handler->>CF: LogRecord passes through filter
-        CF->>Vars: read context variable values
-        CF->>CF: copy values onto LogRecord attributes
-        CF->>Fmt: enriched LogRecord
-    else use_record_factory=True (LogRecordFactory)
-        Handler->>LRF: LogRecord created by factory
-        LRF->>Vars: read context variable values
-        LRF->>LRF: set context attributes at record creation
-        LRF->>Fmt: enriched LogRecord
-    end
-    Fmt-->>Handler: formatted output with context fields
-```
-
-This decouples business code from formatter implementation details.
+See the pipeline above for ordering. `FunctionLogger` is a convenience wrapper
+around the stdlib logger **before** dispatch, not a component downstream of filters.
+Plain stdlib loggers also receive context when routed through configured enrichment.
 
 ## Cold Start Detection Design
 
@@ -277,7 +278,10 @@ For production teams, this architecture means:
 
 ### 2. Idempotent configuration per logger name
 
-`setup_logging()` tracks configured logger names in an internal `_configured_loggers` set. Repeated calls for the same `logger_name` are no-ops. Different logger names each get their own setup pass.
+Standalone setup tracks configured logger names; repeat calls are no-ops.
+Functions setup tracks handlers per strategy and picks up new root handlers on a
+repeat call. A root-logger filter alone does not cover propagated child records
+on a late-added handler. See [configuration](configuration.md) before choosing a factory.
 
 ### 3. contextvars for invocation metadata
 
