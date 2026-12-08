@@ -212,17 +212,15 @@ def test_valid_local_span_keeps_native_ids_while_attributes_stay_host(
 ) -> None:
     # Given a real local span that is active before the invocation context is entered
     tracer = TracerProvider().get_tracer("native-test")
-    parent = None
-    if not same_trace:
-        remote = trace.NonRecordingSpan(
-            trace.SpanContext(
-                int(_OTHER_TRACE, 16),
-                int("d" * 16, 16),
-                is_remote=True,
-                trace_flags=trace.TraceFlags(1),
-            )
+    remote = trace.NonRecordingSpan(
+        trace.SpanContext(
+            int(_HOST_TRACE if same_trace else _OTHER_TRACE, 16),
+            int("d" * 16, 16),
+            is_remote=True,
+            trace_flags=trace.TraceFlags(1),
         )
-        parent = trace.set_span_in_context(remote)
+    )
+    parent = trace.set_span_in_context(remote)
     with tracer.start_as_current_span("local", context=parent) as span:
         local = span.get_span_context()
         with logging_context(_ctx(), activate_trace_context=True):
@@ -234,7 +232,8 @@ def test_valid_local_span_keeps_native_ids_while_attributes_stay_host(
     # And the host invocation context remains available as attributes
     attrs = dict(rec.attributes)
     assert (attrs["trace_id"], attrs["span_id"]) == (_HOST_TRACE, _HOST_SPAN)
-    assert (_hex(local.trace_id, 32) == _HOST_TRACE) is False
+    assert (_hex(local.trace_id, 32) == _HOST_TRACE) is same_trace
+    assert local.span_id != int(_HOST_SPAN, 16)
 
 
 def test_next_invocation_without_trace_context_gets_no_previous_ids(
