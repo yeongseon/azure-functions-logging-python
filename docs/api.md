@@ -348,8 +348,8 @@ def orders(req: func.HttpRequest, context: func.Context) -> func.HttpResponse: .
   that decorator's requirement takes precedence: keep its documented position and make sure
   the wrapped handler still declares the `context` parameter.
 - The `"logging"` key is also what lets sibling packages detect decorator order without
-  importing this package. A sibling that expects to wrap `@with_context` may flag the
-  reverse order.
+  importing this package. A sibling that expects `@with_context` to wrap it, such as
+  `@validate_http`, may warn when it is applied above `@with_context`.
 - Sync and async handlers behave the same way. Both are pinned by
   `tests/test_toolkit_metadata.py`.
 
