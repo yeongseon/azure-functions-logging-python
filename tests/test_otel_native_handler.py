@@ -19,7 +19,6 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 import contextlib
 import importlib
-import importlib.metadata
 import io
 import logging
 from types import SimpleNamespace
@@ -79,16 +78,6 @@ _HANDLERS: dict[str, Callable[[], Any]] = {
 }
 
 
-def _sdk_version() -> tuple[int, ...]:
-    return tuple(
-        int(part) for part in importlib.metadata.version("opentelemetry-sdk").split(".")[:2]
-    )
-
-
-def _is_sdk_handler(pipe: Any) -> bool:
-    return type(pipe.handler).__module__.startswith("opentelemetry.sdk")
-
-
 class _Pipeline:
     def __init__(self, handler_cls: Any) -> None:
         sdk_logs = _attr("opentelemetry.sdk.logs", "LoggerProvider") and "opentelemetry.sdk.logs"
@@ -125,17 +114,6 @@ def _ctx(invocation_id: str = "inv-1", trace_parent: str | None = _TRACEPARENT) 
         function_name="native_fn",
         trace_context=SimpleNamespace(trace_parent=trace_parent, trace_state=None),
     )
-
-
-def _require_none_attributes_accepted(pipe: _Pipeline) -> None:
-    """Skip where the SDK handler cannot export ContextFilter's ``None`` placeholders.
-
-    ``opentelemetry.sdk._logs.LoggingHandler`` before SDK 1.33 logs a warning for every
-    ``None`` attribute; that warning reaches the same root handler, whose filter adds
-    ``None`` attributes again, so emission recurses until ``RecursionError``.
-    """
-    if _is_sdk_handler(pipe) and _sdk_version() < (1, 33):
-        pytest.skip("SDK handler before 1.33 recurses on None attributes (see issue #762)")
 
 
 def _hex(value: int, width: int) -> str:
@@ -181,7 +159,6 @@ def test_record_outside_invocation_has_no_stale_context(root_with_native: _Pipel
     # Given a finished invocation
     with logging_context(_ctx(), activate_trace_context=True):
         logging.getLogger("native.stale").info("inside")
-    _require_none_attributes_accepted(root_with_native)
     # When a record is logged afterwards
     logging.getLogger("native.stale").info("outside")
     outside = root_with_native.last()
@@ -191,6 +168,31 @@ def test_record_outside_invocation_has_no_stale_context(root_with_native: _Pipel
     assert attrs.get("trace_id") is None
     assert attrs.get("cold_start") is None
     assert outside.trace_id in (0, None)
+
+
+def test_unset_context_never_recurses_and_stays_none_for_other_handlers(
+    root_with_native: _Pipeline,
+) -> None:
+    # Given a native handler plus a caller handler that formats the record
+    seen: list[Any] = []
+
+    class _Capture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            seen.append(record)
+
+    capture = _Capture()
+    root = logging.getLogger()
+    root.addHandler(capture)
+    setup_logging()
+    # When a record is logged outside any invocation (SDK < 1.33 used to RecursionError, #762)
+    logging.getLogger("native.unset").info("outside")
+    # Then the native export omits the None placeholders ...
+    attrs = dict(root_with_native.last().attributes)
+    assert "invocation_id" not in attrs and "trace_id" not in attrs
+    # ... while the public record contract (None, not missing) holds for other handlers
+    (record,) = seen
+    assert record.invocation_id is None
+    assert record.trace_id is None
 
 
 def test_host_context_alone_is_native_and_attribute_correlation(
@@ -239,7 +241,6 @@ def test_valid_local_span_keeps_native_ids_while_attributes_stay_host(
 def test_next_invocation_without_trace_context_gets_no_previous_ids(
     root_with_native: _Pipeline,
 ) -> None:
-    _require_none_attributes_accepted(root_with_native)
     log = logging.getLogger("native.leak")
     with logging_context(_ctx("inv-1"), activate_trace_context=True):
         log.info("with trace")

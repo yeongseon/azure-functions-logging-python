@@ -318,6 +318,47 @@ def _is_otel_logging_handler(handler: logging.Handler) -> bool:
     )
 
 
+_RESERVED_RECORD_KEYS = frozenset(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {
+    "message",
+    "asctime",
+    "taskName",
+}
+_OTEL_GUARD_MARKER = "_azure_functions_logging_none_guard"
+
+
+def _guard_otel_none_attributes(handler: logging.Handler) -> None:
+    """Hide ``None``-valued extra attributes from an OpenTelemetry handler's ``emit``.
+
+    ``ContextFilter`` sets unset context fields to ``None`` on the record (a public
+    contract for formatters). OpenTelemetry's SDK ``LoggingHandler`` before 1.33
+    logs a warning for every ``None`` attribute; that warning reaches the same root
+    handler, whose filter adds ``None`` again, recursing until ``RecursionError``
+    (#762). Only that handler's ``emit`` sees the record without the placeholders;
+    they are restored afterwards, so other handlers and formatters are unaffected.
+    Idempotent and a no-op for non-OpenTelemetry handlers.
+    """
+    if not _is_otel_logging_handler(handler) or getattr(handler, _OTEL_GUARD_MARKER, False):
+        return
+    emit = handler.emit
+
+    def guarded_emit(record: logging.LogRecord) -> None:
+        attrs = record.__dict__
+        hidden = [
+            key
+            for key, value in attrs.items()
+            if value is None and key not in _RESERVED_RECORD_KEYS
+        ]
+        for key in hidden:
+            del attrs[key]
+        try:
+            emit(record)
+        finally:
+            attrs.update(dict.fromkeys(hidden))
+
+    handler.emit = guarded_emit  # type: ignore[method-assign]
+    setattr(handler, _OTEL_GUARD_MARKER, True)
+
+
 def _has_otel_logging_handler(logger: logging.Logger) -> bool:
     """Return True if *logger* has an OpenTelemetry logging handler attached.
 
