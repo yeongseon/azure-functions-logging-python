@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
+import copy
+import inspect
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
 from azure_functions_logging import get_logging_metadata, with_context
 
 
@@ -182,3 +190,64 @@ class TestNoWrappedAttribute:
         decorated = with_context(handler)
         sig = _inspect.signature(decorated)
         assert list(sig.parameters.keys()) == ["req", "context"]
+
+
+_ENDPOINT_V1 = {"version": 1, "route": "orders", "methods": ["GET"]}
+_ENDPOINT_V2 = {"version": 2, "route": "orders/{id}", "methods": ["GET", "PUT"], "auth": "function"}
+
+
+def _handler_with_endpoint(payload: dict[str, Any], is_async: bool) -> Any:
+    if is_async:
+
+        async def async_handler(req: object, context: object) -> str:
+            return "async-ok"
+
+        handler: Any = async_handler
+    else:
+
+        def sync_handler(req: object, context: object) -> str:
+            return "sync-ok"
+
+        handler = sync_handler
+    setattr(handler, "_azure_functions_metadata", {"endpoint": copy.deepcopy(payload)})
+    return handler
+
+
+class TestSharedCarrierWithNeighborEndpointMetadata:
+    """``with_context`` leaves a neighbor's endpoint payload intact and bindable."""
+
+    @pytest.mark.parametrize("is_async", [False, True])
+    @pytest.mark.parametrize("payload", [_ENDPOINT_V1, _ENDPOINT_V2], ids=["v1", "v2"])
+    def test_endpoint_payload_survives_and_handler_still_runs(
+        self, payload: dict[str, Any], is_async: bool
+    ) -> None:
+        # Given a handler carrying another producer's endpoint metadata
+        handler = _handler_with_endpoint(payload, is_async)
+        # When it is wrapped
+        wrapped = with_context(handler)
+        # Then the payload is unchanged, logging is added next to it, the signature binds
+        meta = getattr(wrapped, "_azure_functions_metadata")
+        assert meta["endpoint"] == payload
+        assert meta["logging"] == {"version": 1, "context_param": "context"}
+        inspect.signature(wrapped).bind(object(), object())
+        # And the wrapped handler returns the original result
+        ctx = SimpleNamespace(invocation_id="i", function_name="f")
+        result = wrapped(object(), ctx)
+        assert (asyncio.run(result) if is_async else result) == (
+            "async-ok" if is_async else "sync-ok"
+        )
+
+    def test_handlers_keep_independent_carriers(self) -> None:
+        # Given two handlers with different endpoint versions, one wrapped with a custom param
+        first = with_context(_handler_with_endpoint(_ENDPOINT_V1, False))
+        second = with_context(_handler_with_endpoint(_ENDPOINT_V2, True))
+        before = copy.deepcopy(getattr(first, "_azure_functions_metadata"))
+        # When the second one's carrier is edited
+        getattr(second, "_azure_functions_metadata")["logging"]["context_param"] = "edited"
+        getattr(second, "_azure_functions_metadata")["endpoint"] = {"version": 3}
+        # Then the first handler's metadata is unaffected
+        assert getattr(first, "_azure_functions_metadata") == before
+        assert getattr(first, "_azure_functions_metadata") is not getattr(
+            second, "_azure_functions_metadata"
+        )
+        assert get_logging_metadata(first) == {"version": 1, "context_param": "context"}
