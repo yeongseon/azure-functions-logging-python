@@ -80,7 +80,9 @@ Reading it: on this machine one emitted structured record costs ~12 µs of worke
 CPU, while the same record costs ~3.6 µs when sampling drops it — sampling saves
 roughly 70% of the per-record cost for chatty loggers, and the remaining third
 is the record creation that happens before any filter runs. Absolute values are
-machine-specific; the ratio is the stable part.
+machine-specific; the ratio is what three runs on this one idle machine
+reproduced, so read it as an observed value for this environment rather than a
+portability guarantee.
 
 These rows are **not** part of `make test` or CI: `bench.py` stays a standalone,
 opt-in script, so nothing here blocks a build.
