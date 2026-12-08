@@ -6,8 +6,9 @@ import logging
 from threading import Barrier
 from types import SimpleNamespace
 
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
+from opentelemetry.instrumentation.logging.handler import LoggingHandler
+from opentelemetry.sdk.logs import LoggerProvider
+from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 import pytest
 from test_secure_setup import CANARY, InspectFormatter, clean_setup
 
@@ -28,8 +29,7 @@ __all__ = ["clean_setup"]
 def test_otel_exports_only_sanitized_child_records(late: bool, isolated: bool) -> None:
     # Given
     provider = LoggerProvider()
-    exporter = InMemoryLogRecordExporter.__new__(InMemoryLogRecordExporter)
-    getattr(exporter, "__init__")()
+    exporter = InMemoryLogRecordExporter()
     provider.add_log_record_processor(SimpleLogRecordProcessor(exporter))
     target = LoggingHandler(logger_provider=provider)
     handler = IsolatedHandler(target) if isolated else target

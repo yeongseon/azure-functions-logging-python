@@ -1,135 +1,73 @@
 # Azure Functions Logging
 
-Production-oriented, developer-friendly logging for the Azure Functions Python v2 programming model.
+**Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.**
 
-`azure-functions-logging` keeps setup small while giving you structured context, cold start visibility, and practical local ergonomics.
+Keep stdlib `logging`. Add invocation fields and scoped context, emit structured
+JSON, and choose your downstream pipeline. No exporter, ingestion service or
+recording spans are supplied by this package.
+
+[Run the Quickstart](getting-started.md){ .md-button .md-button--primary }
 
 ## Five-Second Start
 
-Copy this into your function module:
+The smallest standalone setup (run against PyPI **0.13.4**):
 
 ```python
 from azure_functions_logging import get_logger, setup_logging
 
-setup_logging()
-logger = get_logger(__name__)
-
+setup_logging(format="json")
+logger = get_logger("demo")
 logger.info("logging initialized")
 ```
 
-That setup is enough to begin.
-
-## Why Teams Use It
-
-Azure Functions projects often outgrow default logging quickly:
-
-- Raw logs are hard to scan locally.
-- Invocation metadata is missing unless manually carried around.
-- Startup behavior is unclear during cold-start debugging.
-- Local and production log consumers need different output formats.
-
-This library addresses those gaps with a small API surface.
+For a real captured JSON line and a synthetic invocation you can run without
+Azure, follow the [Quickstart](getting-started.md#expected-local-output).
 
 ## Core Features
 
-- `setup_logging()` one-liner startup configuration.
-- Local colorized output (`format="color"`) for fast visual scanning.
-- Structured NDJSON output (`format="json"`) for production ingestion.
-- `logging_context(context)` context manager that always restores prior context on exit (recommended).
-- `@with_context` decorator form of the same behavior.
-- Low-level (advanced): `inject_context(context)` returns `ContextTokens` for paired `restore_context(tokens)` use in middleware.
-- `setup_logging(use_record_factory=True)` opt-in global LogRecordFactory so context flows to every `LogRecord`.
-- `JsonFormatter` for host-managed handlers via `setup_logging(functions_formatter=JsonFormatter())`.
-- Automatic `cold_start` flag detection on first invocation per process.
-- `FunctionLogger.bind()` for immutable request-scoped context binding.
-- `FunctionLogger.log()` and `FunctionLogger.hasHandlers()` for stdlib parity.
-- Host-level `host.json` conflict warnings, with `host_json_path=` override and bounded parent-walk discovery.
-- `setup_logging(activate_trace_context=True)` binds the host's W3C trace context so OpenTelemetry log records inherit the invocation's `trace_id` / `span_id` — see [OpenTelemetry trace correlation](opentelemetry.md), verified with real Application Insights portal captures.
-- Idempotent setup to avoid duplicate reconfiguration.
-
-## What Gets Logged
-
-Depending on formatter and context, events include:
-
-- Timestamp, level, logger name, message.
-- Invocation metadata: `invocation_id`, `function_name`, `trace_id` and `span_id` (from W3C `traceparent` headers, strict validation), `cold_start`, and `host_instance_id` (resolved by the formatter/filter).
-- Structured per-event fields from keyword arguments.
-- Bound context keys from `bind()`.
-
-## Azure Handler Example
-
-```python
-import azure.functions as func
-from azure_functions_logging import JsonFormatter, get_logger, logging_context, setup_logging
-
-setup_logging(functions_formatter=JsonFormatter())
-logger = get_logger(__name__)
-
-app = func.FunctionApp()
-
-
-@app.route(route="health")
-def health(req: func.HttpRequest, context: func.Context) -> func.HttpResponse:
-    with logging_context(context):
-        request_logger = logger.bind(route="/health", method=req.method)
-        request_logger.info("health endpoint called")
-        return func.HttpResponse("ok", status_code=200)
-```
-
-This combines context-managed invocation context and request binding in a safe, explicit flow that always restores prior context on exit (even on exceptions).
+| What you need | Start here |
+| --- | --- |
+| Your first invocation-aware JSON log | [Quickstart](getting-started.md) |
+| Understand enrichment and cleanup | [Architecture](architecture.md) · [Correlation](how-correlation-works.md) |
+| Choose native Functions, SDK or Collector delivery | [OpenTelemetry comparison](opentelemetry.md) |
+| Reduce sensitive data and noisy output | [Security](security.md) · [Configuration](configuration.md) |
+| Look up a signature or diagnose a failure | [API reference](api.md) · [Troubleshooting](troubleshooting.md) |
 
 ## Environment-Aware Behavior
 
-Behavior changes intentionally by runtime:
+- **Standalone:** configures the target logger; creates a stream handler only if
+  none exists. Use `format="json"` for machine-readable local output.
+- **Functions/Core Tools:** enriches existing root handlers, preserves root level
+  and adds no handlers. JSON on non-OTel handlers requires `functions_formatter`.
+- **Native OTel handler:** translates records through the caller/platform SDK;
+  JSON formatting is a separate path, not a prerequisite for native OTel attributes.
 
-- Local standalone process: sets the target/root logger level; adds a `StreamHandler` (`color` or `json`) only if no handlers exist, otherwise just attaches filters to existing handlers.
-- Azure/Core Tools runtime: installs `ContextFilter` on existing root handlers **and on the root logger itself** (so direct calls on the root logger carry context); does not add handlers or change root level. To guarantee context on records that propagate from named child loggers to handlers attached later, pass `use_record_factory=True` to `setup_logging()`.
-
-!!! warning
-    In Azure-hosted execution, host-level `host.json` settings can still suppress logs even when application-level setup appears correct.
+See the [shared pipeline diagram](architecture.md#request-flow-and-runtime-relationship)
+and [integration boundaries](opentelemetry.md). Application Insights is optional;
+backend parsing, delivery, authentication and retention are outside this library.
 
 ## Recommended Defaults
 
-Use these defaults unless you have a specific reason to diverge:
+Start with `setup_logging`, `get_logger` and `logging_context`. Defer record
+factories, manual tokens and custom handler transformations until you need them.
+Never log raw request data or credentials; redaction is opt-in and not blanket PII detection.
 
-- Local development: `setup_logging(format="color")`
-- Production (standalone): `setup_logging(format="json")`
-- Production (Azure Functions / Core Tools): `setup_logging(functions_formatter=JsonFormatter())` — `format="json"` alone is ignored on host-managed handlers
-- Logger creation: `get_logger(__name__)`
-- Function entrypoint: `with logging_context(context):` wrapping the body, or the `@with_context` decorator (low-level token form `inject_context`/`restore_context` is for middleware only)
+**Publication boundary (7 December 2026):** public PyPI metadata lists 0.16.0;
+GitHub lists v0.17.0. The first-run reproduction is pinned to historical 0.13.4.
+Secure-redaction presets and `IsolatedHandler` are available in the 0.16.0 wheel,
+not 0.13.4. `bind_context` and the semantic JSON profile remain source-only relative
+to both checked wheels. See the [availability table](installation.md#published-api-availability).
 
 ## Documentation Map
 
-Start here, then branch by need:
+Getting Started is for installation and a first run. Guides explain configuration,
+architecture and integrations. Examples are grouped by purpose without changing
+their URLs. Reference & Help holds APIs and incident guidance. Contributor and
+maintainer policies are separate from onboarding.
 
-- [Installation](installation.md) for package setup.
-- [Quickstart](getting-started.md) for first runnable flow.
-- [Configuration](configuration.md) for all `setup_logging()` options.
-- [Usage Guide](usage.md) for complete patterns and advanced sections.
-- [Examples](examples/basic_setup.md) for scenario-focused snippets.
-- [API Reference](api.md) for signatures and typed docs.
-- [Troubleshooting](troubleshooting.md) for production incident cases.
-- [OpenTelemetry trace correlation](opentelemetry.md) for binding the host invocation's trace context to your logs.
-- [FAQ](faq.md) for direct operational questions.
+<!-- Stable old landing anchors; detail lives in the linked guides. -->
+<a id="why-teams-use-it"></a><a id="what-gets-logged"></a>
+<a id="azure-handler-example"></a><a id="design-goals"></a><a id="next-actions"></a>
 
-## Design Goals
-
-The library stays intentionally narrow:
-
-- Improve application logging ergonomics.
-- Preserve Python standard logging compatibility.
-- Keep runtime dependencies minimal.
-- Avoid replacing tracing/APM platforms.
-
-It is a focused logging utility, not a full observability stack.
-
-## Next Actions
-
-If you are integrating today:
-
-1. Add the package and call `setup_logging()` once at startup.
-2. Wrap each handler body in `with logging_context(context):` (or apply `@with_context`).
-3. Add request-scoped keys with `logger.bind()`.
-4. Use `setup_logging(functions_formatter=JsonFormatter())` to emit NDJSON on host-managed handlers in Azure.
-5. Verify `host.json` level settings (or pass `host_json_path=`) to avoid silent suppression.
-When these are complete, your logs become immediately easier to read, correlate, and operate.
+Earlier landing sections now live in [Quickstart](getting-started.md),
+[architecture](architecture.md), and [usage](usage.md).

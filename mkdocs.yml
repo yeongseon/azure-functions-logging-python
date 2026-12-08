@@ -1,5 +1,5 @@
 site_name: Azure Functions Logging
-site_description: Developer-friendly logging helpers for Azure Functions Python
+site_description: Invocation-aware, structured, vendor-neutral logging for Azure Functions Python
 site_author: Yeongseon Choe
 site_url: https://yeongseon.dev/azure-functions-python/logging/
 repo_url: https://github.com/yeongseon/azure-functions-logging-python
@@ -7,6 +7,17 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.tabs
     - navigation.sections
@@ -15,49 +26,59 @@ theme:
 nav:
   - Home: index.md
   - Getting Started:
-      - Installation: installation.md
       - Quickstart: getting-started.md
-      - Configuration: configuration.md
+      - Installation: installation.md
       - Azure Functions SDK Compatibility: sdk-compatibility.md
-  - User Guide:
+  - Guides:
       - Usage: usage.md
+      - Configuration: configuration.md
       - Architecture: architecture.md
       - OpenTelemetry: opentelemetry.md
       - How Correlation Works: how-correlation-works.md
-      - Agent Playbook: agent-playbook.md
-  - Deploy:
       - Choose a Plan: choose-a-plan.md
       - Deploy to Azure: deployment.md
   - Examples:
-      - Basic Setup: examples/basic_setup.md
-      - JSON Output: examples/json_output.md
-      - Collision-Safe Logging: examples/collision_safe_logging.md
-      - Context Injection: examples/context_injection.md
-      - Context Binding: examples/context_binding.md
-      - Nested Context Binding: examples/nested_context_binding.md
-      - Generator Context: examples/generator_context.md
-      - Request Correlation: examples/request_correlation.md
-      - Cold Start Detection: examples/cold_start_detection.md
-      - Host JSON Conflicts: examples/host_json_conflicts.md
-      - Logger Name Targeting: examples/logger_name_targeting.md
-      - Repeated Setup: examples/repeated_setup.md
-      - Third-Party Noise Control: examples/third_party_noise_control.md
-      - With azure-functions-scaffold: examples/with_scaffold.md
-  - API Reference: api.md
+      - Basic Setup:
+          - First logger: examples/basic_setup.md
+          - With azure-functions-scaffold: examples/with_scaffold.md
+      - Structured Logging:
+          - JSON Output: examples/json_output.md
+          - Collision-Safe Logging: examples/collision_safe_logging.md
+      - Context & Correlation:
+          - Context Injection: examples/context_injection.md
+          - Context Binding: examples/context_binding.md
+          - Nested Context Binding: examples/nested_context_binding.md
+          - Request Correlation: examples/request_correlation.md
+          - Cold Start Detection: examples/cold_start_detection.md
+      - Async/Thread:
+          - Generator Context: examples/generator_context.md
+          - Thread boundary guidance: how-correlation-works.md
+      - OTel:
+          - Integration and existing app: opentelemetry.md
+      - Advanced Config:
+          - Logger Name Targeting: examples/logger_name_targeting.md
+          - Repeated Setup: examples/repeated_setup.md
+      - Troubleshooting:
+          - Host JSON Conflicts: examples/host_json_conflicts.md
+          - Third-Party Noise Control: examples/third_party_noise_control.md
+  - Reference & Help:
+      - API Reference: api.md
+      - Troubleshooting: troubleshooting.md
+      - FAQ: faq.md
+      - Security: security.md
+      - Changelog: changelog.md
   - Contributing:
+      - Guidelines: contributing.md
       - Development: development.md
       - Testing: testing.md
       - CI Inventory: ci-inventory.md
-      - Guidelines: contributing.md
+      - Agent Playbook: agent-playbook.md
       - Release Process: release_process.md
       - Release History: release_history.md
       - Review Evidence Policy: review-evidence-policy.md
-  - Troubleshooting: troubleshooting.md
-  - FAQ: faq.md
-  - Security: security.md
-  - Changelog: changelog.md
 
 markdown_extensions:
+  - attr_list
   - admonition
   - toc:
       permalink: true

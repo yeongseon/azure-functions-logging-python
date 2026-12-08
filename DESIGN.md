@@ -2,6 +2,15 @@
 
 Design Principles for `azure-functions-logging`
 
+**Positioning:** Invocation-aware, structured, vendor-neutral logging for Azure
+Functions Python. Application Insights is an optional destination, not a package
+boundary. Stdlib logging creates records; this package enriches/filters/formats
+them; the Python Worker executes user code and the Functions Host owns platform
+telemetry. Caller/platform OTel SDKs own translation/export, an optional Collector
+owns downstream processing/routing, and Azure Monitor/Application Insights or an
+external backend owns ingestion and storage. No exporter, Collector or recording
+span is supplied here. See [pipeline and lifecycle](docs/architecture.md).
+
 ## Purpose
 
 This document defines the architectural boundaries and design principles of the project.
@@ -21,14 +30,19 @@ This project does not aim to:
 - Replace Python's standard logging module
 - Create, record, or export distributed traces / spans — this project never produces spans; span creation and export remain the job of OpenTelemetry or the Application Insights SDK
 - Manage log aggregation or external logging backends
-- Modify the root logger's handlers or formatters
+- Add or replace host handlers, or change host-managed root levels (an explicit
+  `functions_formatter` may change non-OTel handler formatters)
 - Interfere with the Azure Functions worker's logging pipeline
 
 > **OpenTelemetry, scoped.** The blanket "no OpenTelemetry integration" non-goal from v0.1.0 has been narrowed. The library now ships an **opt-in** OpenTelemetry *log correlation* feature (`setup_logging(activate_trace_context=True)`, requires the `[otel]` extra): it binds the host's W3C trace context so existing OpenTelemetry log records inherit the invocation's `trace_id` / `span_id`. This is **correlation, not tracing** — the library still never creates, records, or exports spans (see the non-goal above).
 
 ## Design Principles
 
-- **Principle 1**: The root logger's handlers and level are never modified. In Azure environments, only a `ContextFilter` is installed on existing handlers and the root logger (for future handler coverage).
+- **Principle 1**: In Azure/Core Tools, add no handlers and preserve the root level.
+  Default enrichment attaches to existing root handlers and the root logger;
+  the latter does not cover propagated child records on future handlers. Repeat
+  setup or explicitly choose the record factory where needed. Standalone setup
+  configures the target/root level and may create a stream handler.
 - **Principle 2**: In Azure environments, behavior is safe by default — no forced colors, no excessive handler additions, no interference with the worker's `AsyncLoggingHandler`.
 - **Principle 3**: Context injection failures never cause application failures. Logging helpers are auxiliary — they must never become a source of outages.
 - **Principle 4**: The API surface stays as close to standard `logging` as possible. Users should not need to learn a new logging framework.
@@ -206,6 +220,42 @@ This path is opt-in. Existing filters retain their in-place behavior, and
 - Formatter output changes are user-facing behavior changes
 - Experimental APIs must be clearly labeled in code and docs
 
+
+## Documentation presentation contract
+
+The site uses the existing Material for MkDocs primitives, not a custom design
+system. Keep its default/slate palettes, typography, spacing, navigation, tables,
+code-copy controls and focus behavior; no new frontend dependency or stylesheet.
+The existing Mermaid initializer selects Mermaid's built-in `default`/`dark`
+theme for the Material palette and re-renders preserved source on palette changes.
+Do not hard-code light node fills that override these shared theme roles.
+
+- **Reader/action:** a first-time Function author should find **Run the Quickstart**
+  first, then understand pipeline ownership, then find API/help. The primary
+  action is the Quickstart link. Maintainers enter through Contributing.
+- **Required content:** published-package install, executable first log and actual
+  output, invocation context, accurate pipeline/lifecycle diagrams, OTel choices,
+  security boundaries, compatibility, API and troubleshooting links.
+- **Left out:** repeated feature inventories, repeated portal image galleries,
+  vendor certification claims and maintainer policy in onboarding.
+- **Layout:** documentation shell — retain readable article plus navigation/TOC
+  asides using Material's existing sticky-aside behavior
+  ([spatial reference](https://github.com/changeroa/StyleGallery));
+  scroll owner: `document.scrollingElement` for articles, Material sidebar scroll
+  wrappers for long navigation; code/table overflow stays within its own block.
+  Avoid fixed-width article content, page-level horizontal overflow and custom
+  scroll shells. Narrow screens use Material's existing drawer.
+
+| Gap | Planned correction | Evidence to retain |
+| --- | --- | --- |
+| Long landing inventory hides first successful action | Short landing, one primary Quickstart link | Desktop/mobile before/after |
+| Flat example list and contributor policy in user guide | Purpose groups, unchanged page URLs | Rendered nav and strict build |
+| Host-only diagram obscures direct SDK path/cleanup | Separate pipeline branches and lifecycle diagram | Source/tests and rendered Mermaid |
+| No reader-facing dark-mode choice | Existing Material palette toggle | Light/dark captures |
+
+Capture artifacts live outside the repository under
+`/tmp/opencode/azure-functions-logging-python-shots/`; the PR records actual checks
+and any remaining accessibility limitations, not a blanket WCAG certification.
 
 ## Sources
 
