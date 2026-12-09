@@ -7,16 +7,16 @@ declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped 
 
 ## Using pip
 
-**Verified 7 December 2026:** [public PyPI metadata](https://pypi.org/pypi/azure-functions-logging/json)
-lists **0.16.0**, uploaded 1 November 2026; GitHub's latest release is v0.17.0.
-The [Quickstart](getting-started.md) retains a historical pinned **0.13.4** run.
-These are different baselines, not interchangeable publication claims.
+**Verified 9 December 2026:** [public PyPI metadata](https://pypi.org/pypi/azure-functions-logging/json)
+lists **0.16.0**; GitHub's latest release is v0.17.0, which is not on PyPI. The
+[Quickstart](getting-started.md) runs against 0.16.0. A GitHub tag is not proof of PyPI
+availability.
 
 ### Published API availability
 
 Fresh Python 3.11 wheel inspection confirmed:
 
-| API | PyPI 0.13.4 reproduction | PyPI 0.16.0 | Checked-out source |
+| API | PyPI 0.13.4 (older) | PyPI 0.16.0 | Checked-out source |
 | --- | --- | --- | --- |
 | `setup_logging`, `get_logger`, `logging_context`, `RedactionFilter` | Available | Available | Available |
 | `configure_secure_redaction`, `attach_secure_redaction`, `IsolatedHandler` | Absent | Available | Available |

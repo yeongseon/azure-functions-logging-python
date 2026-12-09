@@ -79,7 +79,7 @@ The base package requires `azure-functions`; the `[otel]` extra adds the OTel
 **API only**, not the SDK/exporter. Reproduce the verified local correlation run:
 
 ```bash
-python -m pip install "azure-functions-logging[otel]==0.13.4"
+python -m pip install "azure-functions-logging[otel]"
 ```
 
 SDK/exporter configuration remains caller/platform owned. Follow the official
@@ -137,7 +137,7 @@ with logging_context(context, activate_trace_context=True):
 print(trace.get_current_span().get_span_context().is_valid)
 ```
 
-Actual output on PyPI 0.13.4:
+Actual output on PyPI 0.16.0 (OpenTelemetry API 1.46.1):
 
 ```text
 11111111111111111111111111111111 2222222222222222
@@ -156,7 +156,7 @@ Per-call activation wins over the default selected by
    sensitive data. Use allowlisted synthetic data while verifying coverage.
 4. Enter the invocation scope, emit, leave the scope, and check cleanup.
 
-**Available in PyPI 0.16.0, absent in the historical 0.13.4 baseline:** the recommendation is
+**Available in PyPI 0.16.0 (absent in 0.13.4):** the recommendation is
 `configure_secure_redaction()` **after exporter setup and package setup**.
 It protects current handlers; late handlers are reconciled at the next invocation
 entry. Protect a handler added mid-invocation using `attach_secure_redaction`

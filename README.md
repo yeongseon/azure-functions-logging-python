@@ -19,12 +19,11 @@ The package supplies no exporter, ingestion service, Collector, or span recordin
 
 <a id="project-status"></a>
 **Status: active, pre-1.0.** Python 3.11–3.14; Azure Functions Python **v2 programming
-model**. Minor versions may contain documented breaking changes. On 7 December
-2026, public PyPI metadata listed **0.16.0** (uploaded 1 November), while GitHub
-listed v0.17.0. The output below is a historical, pinned PyPI **0.13.4**
-reproduction on Python 3.11, not a claim that 0.13.4 is the latest release.
-Do not treat a GitHub tag or source API reference as proof of PyPI availability.
-See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
+model**. Minor versions may contain documented breaking changes. The example below was
+run on the latest published release (PyPI **0.16.0**, Python 3.11, 2026-12-09); the
+source tree can be ahead of PyPI, so check the
+[published API availability](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
+before copying newer APIs. See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
 
 ## Installation
 
@@ -32,7 +31,6 @@ See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-com
 python -m pip install azure-functions-logging
 ```
 
-For a reproducible run of the example: `python -m pip install azure-functions-logging==0.13.4`.
 `azure-functions>=1.21.0` is a required dependency. The optional `[otel]` extra
 adds the OTel API for correlation, **not an SDK or exporter**.
 
@@ -54,7 +52,7 @@ with logging_context(context):
     logger.info("Order accepted", order_id="demo-order")
 ```
 
-Actual stderr captured from the published package, with
+Actual stderr captured from the published 0.16.0 package, with
 `WEBSITE_INSTANCE_ID=demo-worker` and `FUNCTIONS_WORKER_RUNTIME` unset:
 
 ```json
@@ -119,13 +117,13 @@ per signal/destination to avoid duplicate host, console and SDK exports. See the
 
 Redaction is **off by default**. Do not log request bodies, authorization headers,
 tokens, personal information or sensitive bound context. `RedactionFilter` is
-available in 0.13.4; keys/patterns must match the data and filters must cover each
+available in published releases; keys/patterns must match the data and filters must cover each
 output handler. Sampling drops records; it is not a privacy control or trace sampling.
 
 **Published API boundary:** the 0.16.0 wheel exports
 `configure_secure_redaction()`, `attach_secure_redaction()` and `IsolatedHandler`;
-the pinned 0.13.4 wheel does not. `bind_context()` and the semantic JSON `profile`
-option are **source-only relative to both checked wheels**. Check your installed
+older wheels such as 0.13.4 do not. `bind_context()` and the semantic JSON `profile`
+option are **source-only relative to the published 0.16.0 wheel**. Check your installed
 version before copying advanced examples. The
 [secure configuration guide](https://yeongseon.dev/azure-functions-python/logging/configuration/#secure-production-configuration)
 describes the preset and its limits; it is not blanket PII detection. See the

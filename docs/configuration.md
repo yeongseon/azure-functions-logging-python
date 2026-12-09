@@ -33,7 +33,7 @@ def setup_logging(
 
 **Published API boundary (checked 7 December 2026).** The current PyPI 0.16.0 wheel
 exports `configure_secure_redaction`, `attach_secure_redaction` and
-`IsolatedHandler`. The historical 0.13.4 Quickstart baseline does not; it has the
+`IsolatedHandler`. Older wheels such as 0.13.4 do not; they have the
 explicitly configured `RedactionFilter`. The reference below describes current
 source behavior; API availability alone does not certify every preset detail
 against older wheels. See the [availability table](installation.md#published-api-availability).

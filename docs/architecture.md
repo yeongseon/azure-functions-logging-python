@@ -2,7 +2,7 @@
 
 Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
 This page describes the checked-out source, not a guarantee that every API is in
-the latest PyPI wheel. The [Quickstart](getting-started.md) uses published 0.13.4.
+the latest PyPI wheel. The [Quickstart](getting-started.md) uses the published 0.16.0 wheel.
 
 ## Design Objectives
 

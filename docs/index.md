@@ -10,7 +10,7 @@ recording spans are supplied by this package.
 
 ## Five-Second Start
 
-The smallest standalone setup (run against PyPI **0.13.4**):
+The smallest standalone setup (verified on the latest published release, PyPI **0.16.0**):
 
 ```python
 from azure_functions_logging import get_logger, setup_logging
@@ -52,11 +52,10 @@ Start with `setup_logging`, `get_logger` and `logging_context`. Defer record
 factories, manual tokens and custom handler transformations until you need them.
 Never log raw request data or credentials; redaction is opt-in and not blanket PII detection.
 
-**Publication boundary (7 December 2026):** public PyPI metadata lists 0.16.0;
-GitHub lists v0.17.0. The first-run reproduction is pinned to historical 0.13.4.
-Secure-redaction presets and `IsolatedHandler` are available in the 0.16.0 wheel,
-not 0.13.4. `bind_context` and the semantic JSON profile remain source-only relative
-to both checked wheels. See the [availability table](installation.md#published-api-availability).
+**Published versus source (checked 2026-12-09):** PyPI has 0.16.0; the repository
+source is ahead of it. Secure-redaction presets and `IsolatedHandler` are in the 0.16.0
+wheel (not in 0.13.4). `bind_context` and the semantic JSON profile are source-only
+relative to 0.16.0. See the [availability table](installation.md#published-api-availability).
 
 ## Documentation Map
 
