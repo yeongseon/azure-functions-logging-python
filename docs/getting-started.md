@@ -6,22 +6,21 @@ Function App. No subscription, Collector or exporter is required for the local r
 ## Prerequisites
 
 Python **3.11–3.14** and a fresh virtual environment. The example was run on Python
-3.11 with the **published PyPI 0.13.4** wheel on 7 December 2026, outside the checkout.
-This is a historical reproduction baseline: public PyPI metadata lists 0.16.0,
-not 0.13.4, as latest on that date; GitHub lists v0.17.0. See the
+3.11 with the **published PyPI 0.16.0** wheel on 9 December 2026, outside the checkout.
+The repository source can be ahead of PyPI; see the
 [availability table](installation.md#published-api-availability) before copying
-advanced APIs or diagnosing an index that still returns 0.13.4.
+advanced APIs.
 
 ## Install the Package
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install azure-functions-logging==0.13.4
+python -m pip install azure-functions-logging
 ```
 
 On Windows, activate with `.venv\Scripts\Activate.ps1` in PowerShell instead.
-The pinned command reproduces this run; review the PyPI release history before upgrading.
+Pin the version you tested in your own `requirements.txt`.
 
 ## Test Locally in a Script
 
@@ -104,9 +103,9 @@ See [deployment](deployment.md) before running a host; no live host is claimed a
 - Logging raw request bodies/headers or secrets in messages, context or `extra`.
 - Installing a second SDK/exporter without checking the host's existing path.
 - Assuming all source APIs are in every wheel: the 0.16.0 wheel includes
-  `configure_secure_redaction`, `attach_secure_redaction` and `IsolatedHandler`,
-  but the pinned 0.13.4 wheel does not. `bind_context` and
-  `JsonFormatter(profile=...)` are absent in both checked wheels.
+  `configure_secure_redaction`, `attach_secure_redaction` and `IsolatedHandler`
+  (older wheels such as 0.13.4 do not). `bind_context` and
+  `JsonFormatter(profile=...)` are absent from 0.16.0.
 
 ## Next Steps
 
