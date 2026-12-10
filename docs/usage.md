@@ -15,6 +15,10 @@ logger = get_logger(__name__)
 
 From here, add JSON output, context injection, and binding based on your environment and observability needs.
 
+Choose context helpers using the [API lifetime table](architecture.md#choose-an-api-by-lifetime).
+The [Quickstart](getting-started.md) is the minimal published-package path;
+this guide adds application configuration, not an exporter.
+
 ## 1) Basic Setup
 
 ### Local Development Defaults
@@ -271,6 +275,90 @@ This design prevents duplicate logs in runtime-managed environments.
 
 ## 8) Complete End-to-End Pattern
 
+### Safe trigger metadata
+
+Select fields explicitly inside your invocation. These handler-body fragments use
+the public [HTTP request](https://learn.microsoft.com/en-us/python/api/azure-functions/azure.functions.httprequest?view=azure-python),
+[Storage Queue message](https://learn.microsoft.com/en-us/python/api/azure-functions/azure.functions.queuemessage?view=azure-python)
+and [timer request](https://learn.microsoft.com/en-us/python/api/azure-functions/azure.functions.timerrequest?view=azure-python)
+SDK types. Keep your existing trigger decorators and binding configuration;
+these are not three new example apps.
+
+| Trigger | Explicit fields | Missing values and exclusions |
+| --- | --- | --- |
+| HTTP | Allowlisted `req.method`, fixed route label | Map unknown methods to `OTHER`; never capture URL/query, headers, body or route parameters. |
+| Storage Queue | `msg.id` when policy permits | Omit a missing/empty ID; never log `get_body()`, `get_json()` or `pop_receipt`. IDs may still be sensitive or high-cardinality. |
+| Timer | Boolean `timer.past_due`, fixed job label | SDK exposes `past_due`, not a guaranteed schedule/status dictionary. Do not introspect arbitrary attributes. |
+
+#### Published 0.16.0: bind a per-invocation logger
+
+Keep the same explicit field selection for each trigger and create a logger
+inside the invocation. This complete queue fragment runs on the published wheel:
+
+```python
+from azure_functions_logging import get_logger, logging_context
+
+logger = get_logger(__name__)
+
+
+def queue_metadata(msg, context):
+    fields = {"message_id": msg.id} if msg.id else {}
+    with logging_context(context):
+        invocation_logger = logger.bind(trigger="queue", **fields)
+        invocation_logger.info("message accepted")
+```
+
+#### Source-only alternative: scoped binding
+
+!!! warning "Not runnable on published 0.16.0"
+    `bind_context` exists in source but **not** in the published 0.16.0 wheel.
+    The scoped version below requires a release that exports it. On 0.16.0,
+    use the `logger.bind()` alternative; it enriches that logger only, not
+    third-party records. Do not catch a missing import and silently change semantics.
+
+```python
+import azure.functions as func
+
+from azure_functions_logging import bind_context, get_logger, logging_context
+
+logger = get_logger(__name__)  # Use the startup setup shown above.
+
+
+def http_metadata(req: func.HttpRequest, context: func.Context) -> None:
+    allowed = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+    method = req.method if req.method in allowed else "OTHER"
+    with logging_context(context), bind_context(trigger="http", method=method, route="orders"):
+        logger.info("request accepted")
+
+
+def queue_metadata(msg: func.QueueMessage, context: func.Context) -> None:
+    fields = {"message_id": msg.id} if msg.id else {}
+    with logging_context(context), bind_context(trigger="queue", **fields):
+        logger.info("message accepted")
+
+
+def timer_metadata(timer: func.TimerRequest, context: func.Context) -> None:
+    with logging_context(context):
+        with bind_context(trigger="timer", job="daily-summary", past_due=timer.past_due):
+            logger.info("timer fired")
+```
+
+With standalone JSON setup and a synthetic `msg.id="demo-message"`, the event's
+`extra` contains `{"trigger": "queue", "message_id": "demo-message"}`. An absent
+ID leaves only `{"trigger": "queue"}`. These are application fields, **not**
+native OTel `faas.*` or messaging semantic attributes; no resource/span mapping
+or trigger introspection is installed. `bind_context` restores outer values
+even after an exception; a bound logger must be discarded after the invocation.
+
+Verification is offline only: synthetic HTTP requests, public `QueueMessage`
+objects (with and without an ID), and a `TimerRequest` implementation with
+`past_due=True/False`. This does not certify live trigger delivery. Service Bus,
+Event Hubs, Blob, Cosmos DB and other trigger-specific metadata are not covered.
+Redaction remains opt-in: review your allowed fields and configure every output
+handler using the [security guidance](security.md).
+
+### HTTP response without payload capture
+
 ```python
 import json
 import logging
@@ -290,14 +378,8 @@ def process(req: func.HttpRequest, context: func.Context) -> func.HttpResponse:
         request_logger.info("request received")
 
         try:
-            payload = req.get_json()
-            user_id = payload.get("user_id")
-
-            user_logger = request_logger.bind(user_id=user_id)
-            user_logger.info("payload accepted")
-
             result = {"status": "ok"}
-            user_logger.info("request completed", status="success")
+            request_logger.info("request completed", status="success")
             return func.HttpResponse(json.dumps(result), mimetype="application/json")
         except Exception:
             request_logger.exception("request failed")
