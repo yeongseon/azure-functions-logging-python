@@ -18,7 +18,8 @@ The installation page distinguishes these versions from the source reference.
 ## User Guide
 - [Usage](https://yeongseon.dev/azure-functions-python/logging/usage/): Helper reference and injection modes.
 - [Architecture](https://yeongseon.dev/azure-functions-python/logging/architecture/): How the logging pipeline works.
-- [How Correlation Works](https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/): How `invocation_id` flows from the host to every log record, and how it relates to Application Insights correlation.
+- [How Correlation Works](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/): Neutral platform explanation of invocation IDs, log-record enrichment boundaries, thread context and distributed-trace correlation.
+- [Correlation usage](https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/): Library injection modes, thread helpers, anti-patterns and generator guidance; preserves historical deep links.
 
 ## Examples
 - [Basic Setup](https://yeongseon.dev/azure-functions-python/logging/examples/basic_setup/): Get started fast.

@@ -78,7 +78,7 @@ level unchanged in Functions mode. Host/worker configuration still governs deliv
 
 | Need | Package role | Read next |
 | --- | --- | --- |
-| Identify one invocation | Bind `invocation_id` and function metadata for a scope | [Correlation](https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/) |
+| Identify one invocation | Bind `invocation_id` and function metadata for a scope | [Platform correlation](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/) · [Package usage](https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/) |
 | Structured event fields | JSON formatting; keyword fields under `extra` | [JSON output](https://yeongseon.dev/azure-functions-python/logging/examples/json_output/) |
 | Correlate with a trace | Optional host W3C context activation for existing OTel handlers | [Choose a telemetry path](https://yeongseon.dev/azure-functions-python/logging/opentelemetry/) |
 | Limit exposure and noise | Opt-in redaction and rate limiting on the relevant handlers | [Security](https://yeongseon.dev/azure-functions-python/logging/security/) |
