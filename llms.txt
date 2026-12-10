@@ -92,6 +92,7 @@ def handler(req, context):
 
 ## Documentation
 
+- [How Correlation Works](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/): Neutral platform mechanics; [library correlation usage](https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/) stays in the package docs.
 - [Getting Started](https://yeongseon.dev/azure-functions-python/logging/getting-started/)
 - [API Reference](https://yeongseon.dev/azure-functions-python/logging/api/)
 - [Configuration](https://yeongseon.dev/azure-functions-python/logging/configuration/)

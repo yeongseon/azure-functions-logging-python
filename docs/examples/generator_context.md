@@ -57,4 +57,4 @@ cases, and that the context variable is cleared afterwards.
 ## Related Examples
 
 - [Context Injection](context_injection.md)
-- [How correlation works](../how-correlation-works.md)
+- [How correlation works (platform)](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/)

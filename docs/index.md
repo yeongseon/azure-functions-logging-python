@@ -48,7 +48,7 @@ App handler and explains local versus host setup.
 | What you need | Start here |
 | --- | --- |
 | Your first invocation-aware JSON log | [Quickstart](getting-started.md) |
-| Understand enrichment and cleanup | [Architecture](architecture.md) · [Correlation](how-correlation-works.md) |
+| Understand enrichment and cleanup | [Architecture](architecture.md) · [Platform correlation](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/) · [Package usage](how-correlation-works.md) |
 | Choose native Functions, SDK or Collector delivery | [OpenTelemetry comparison](opentelemetry.md) |
 | Reduce sensitive data and noisy output | [Security](security.md) · [Configuration](configuration.md) |
 | Look up a signature or diagnose a failure | [API reference](api.md) · [Troubleshooting](troubleshooting.md) |

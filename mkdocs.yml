@@ -34,7 +34,8 @@ nav:
       - Configuration: configuration.md
       - Architecture: architecture.md
       - OpenTelemetry: opentelemetry.md
-      - How Correlation Works: how-correlation-works.md
+      - How correlation works (platform): https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/
+      - Correlation usage: how-correlation-works.md
       - Choose a Plan: choose-a-plan.md
       - Deploy to Azure: deployment.md
   - Examples:
