@@ -7,8 +7,9 @@ declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped 
 
 ## Using pip
 
-**Verified 9 December 2026:** [public PyPI metadata](https://pypi.org/pypi/azure-functions-logging/json)
-lists **0.16.0**; GitHub's latest release is v0.17.0, which is not on PyPI. The
+**Verified 10 December 2026:** a fresh Python 3.11 environment running
+`python -m pip index versions azure-functions-logging --index-url https://pypi.org/simple`
+lists **0.16.0** as latest and an unpinned install resolves that wheel. The
 [Quickstart](getting-started.md) runs against 0.16.0. A GitHub tag is not proof of PyPI
 availability.
 
@@ -26,11 +27,12 @@ This verifies availability in these two wheels, not the first release of each AP
 Source dependency caps in the SDK compatibility guide likewise do not
 retroactively change wheel metadata.
 
-The verification environment's simple-index response (including `pip index`
-with an explicit public index) exposed only 0.13.4. A fresh Python 3.11 environment
-installed the **0.16.0 wheel URL supplied by public PyPI JSON** and confirmed the
-table above. If your index disagrees with public metadata, check its mirror/cache
-and Python compatibility; do not infer global publication status from one resolver.
+If pip offers only an older release, check `python --version` first. In the same
+check, Python **3.10** listed and installed only **0.13.4**, while Python **3.11**
+listed and installed **0.16.0**. That is interpreter compatibility filtering,
+not evidence that newer releases are missing from PyPI. Also check your selected
+index/mirror and cache. Use a supported interpreter rather than forcing an
+incompatible wheel.
 
 Install from PyPI:
 

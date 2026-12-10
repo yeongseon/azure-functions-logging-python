@@ -20,7 +20,7 @@ The package supplies no exporter, ingestion service, Collector, or span recordin
 <a id="project-status"></a>
 **Status: active, pre-1.0.** Python 3.11–3.14; Azure Functions Python **v2 programming
 model**. Minor versions may contain documented breaking changes. The example below was
-run on the latest published release (PyPI **0.16.0**, Python 3.11, 2026-12-09); the
+run on the latest published release (PyPI **0.16.0**, Python 3.11, 2026-12-10); the
 source tree can be ahead of PyPI, so check the
 [published API availability](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
 before copying newer APIs. See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
@@ -84,51 +84,24 @@ level unchanged in Functions mode. Host/worker configuration still governs deliv
 | Limit exposure and noise | Opt-in redaction and rate limiting on the relevant handlers | [Security](https://yeongseon.dev/azure-functions-python/logging/security/) |
 | Diagnose missing logs | Warn about relevant `host.json` level conflicts | [Troubleshooting](https://yeongseon.dev/azure-functions-python/logging/troubleshooting/) |
 
-## Invocation context
+## Safe configuration
 
-`logging_context(context)` restores the prior invocation context on exit, including
-exceptions and nested scopes. `@with_context` is the handler decorator alternative.
-Use one entry pattern; leave manual token injection to advanced integrations
-that pair it with restoration.
-Context covers records routed through configured enrichment; it is not guaranteed
-on arbitrary late-added handlers or background work.
+`logging_context(context)` restores prior invocation fields on exit, including
+exceptions. `@with_context` is the whole-handler alternative; choose one.
+For nested business fields, manual cleanup and thread boundaries, use the
+[API lifetime table](https://yeongseon.dev/azure-functions-python/logging/architecture/#choose-an-api-by-lifetime).
 
-`cold_start` means the first instrumented context entry in this Python process,
-not platform startup latency. Invocation IDs and W3C trace IDs have different
-owners; neither promises equality with a backend's ingestion identifiers.
-Async/thread and factory details belong in the
-[architecture guide](https://yeongseon.dev/azure-functions-python/logging/architecture/).
+Redaction is **off by default**. Never log raw request bodies, headers, tokens or
+sensitive context. Configure filters on every output handler; sampling is not a
+privacy control. See [secure production configuration](https://yeongseon.dev/azure-functions-python/logging/configuration/#secure-production-configuration).
 
-## OpenTelemetry trace correlation
+Configure one intentional export path per signal/destination to avoid duplicate
+host, console and SDK output. This package exports nothing. Compare paths in the
+[OpenTelemetry guide](https://yeongseon.dev/azure-functions-python/logging/opentelemetry/).
 
-Stdlib logging creates records; the Python Worker executes your code; the
-Functions Host manages triggers and platform telemetry. An OTel SDK translates
-and exports telemetry if configured by you or the platform. An optional OTel
-Collector receives/processes/routes it. Azure Monitor is Microsoft's monitoring
-platform; Application Insights is its application monitoring experience. External
-backends are alternative destinations, not bundled integrations.
-
-This package enriches application records **before those pipelines**. It creates
-no recording spans and exports nothing. Configure one intentional delivery path
-per signal/destination to avoid duplicate host, console and SDK exports. See the
-[comparison and verification boundaries](https://yeongseon.dev/azure-functions-python/logging/opentelemetry/).
-
-## Noise control & PII redaction
-
-Redaction is **off by default**. Do not log request bodies, authorization headers,
-tokens, personal information or sensitive bound context. `RedactionFilter` is
-available in published releases; keys/patterns must match the data and filters must cover each
-output handler. Sampling drops records; it is not a privacy control or trace sampling.
-
-**Published API boundary:** the 0.16.0 wheel exports
-`configure_secure_redaction()`, `attach_secure_redaction()` and `IsolatedHandler`;
-older wheels such as 0.13.4 do not. `bind_context()` and the semantic JSON `profile`
-option are **source-only relative to the published 0.16.0 wheel**. Check your installed
-version before copying advanced examples. The
-[secure configuration guide](https://yeongseon.dev/azure-functions-python/logging/configuration/#secure-production-configuration)
-describes the preset and its limits; it is not blanket PII detection. See the
-[installation availability table](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
-for the public metadata and local index discrepancy.
+**Version check:** `bind_context()` and `JsonFormatter(profile=...)` are absent
+from published 0.16.0. Use the [availability table](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
+before copying source-only examples.
 
 ## When to use
 
@@ -159,15 +132,11 @@ Part of the Azure Functions Python DX Toolkit. Related independent packages:
 [doctor](https://github.com/yeongseon/azure-functions-doctor-python), and the
 [cookbook](https://github.com/yeongseon/azure-functions-cookbook-python).
 
-## For AI Coding Assistants
-
-Use public imports and check the installed version, not just `main`.
-[llms.txt](llms.txt) and [llms-full.txt](llms-full.txt) describe the source API.
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, issue coordination and reserved
 outside-contributor work. Translated READMEs are best-effort; English is canonical.
+Source API indexes: [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt).
 
 ## Disclaimer
 
@@ -179,6 +148,8 @@ by Microsoft. Azure and Azure Functions are Microsoft trademarks.
 [MIT](LICENSE)
 
 <!-- Compatibility anchors for sections now maintained in the documentation site. -->
+<a id="invocation-context"></a><a id="opentelemetry-trace-correlation"></a>
+<a id="noise-control--pii-redaction"></a><a id="for-ai-coding-assistants"></a>
 <a id="why-this-exists"></a><a id="pipeline-at-a-glance"></a><a id="before--after"></a>
 <a id="application-insights--before--after"></a><a id="query-in-application-insights"></a>
 <a id="when-json-remains-in-the-message-column"></a><a id="when-json-fields-are-parsed-into-customdimensions"></a>
