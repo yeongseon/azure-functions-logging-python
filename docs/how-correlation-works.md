@@ -1,44 +1,27 @@
-# How Correlation Works
+---
+description: Configure invocation correlation in azure-functions-logging, choose an injection mode and preserve context across thread submissions. Platform mechanics now live in the neutral toolkit hub.
+---
 
-How `azure-functions-logging` turns a per-invocation identifier into the `invocation_id` on every log record, and how that relates to Application Insights correlation.
+<a id="how-correlation-works"></a>
+
+# Correlation usage and thread boundaries
+
+The platform explanation has moved to
+[How correlation works](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/).
+This page keeps `azure-functions-logging` usage and the existing deep links;
+it is not a second copy of the platform explanation.
 
 Choosing between a decorator, scope, token or executor? Start with the
 [API lifetime table](architecture.md#choose-an-api-by-lifetime).
 
-!!! note "Scope of this page"
-    Claims here are limited to the public gRPC proto contract and behavior you can observe from user code — no host-internal narration.
-    GitHub source links are pinned to a specific tag or commit, not a moving branch. External specification and vendor references (Python docs, W3C, Microsoft Learn) link to their canonical/stable URLs, which are versioned or long-lived rather than commit-pinned.
-    Links verified 2026-08-26.
-
 ## 1. Where `invocation_id` comes from
 
-Every function execution is driven by the Azure Functions host, which sends the language worker an `InvocationRequest` over gRPC. That message carries a unique per-invocation id:
-
-```proto
-message InvocationRequest {
-  // Unique id for each invocation
-  string invocation_id = 1;
-  ...
-}
-```
-
-— [`FunctionRpc.proto`, `InvocationRequest.invocation_id`](https://github.com/Azure/azure-functions-language-worker-protobuf/blob/v1.14.0-protofile/src/proto/FunctionRpc.proto#L384-L386) (tag `v1.14.0-protofile`). This is the contract: the id is assigned by the host, one per invocation, and delivered to the worker.
+Read the neutral [invocation ID origin](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/#1-where-invocation_id-comes-from).
 
 ## 2. How it reaches your handler
 
-The Python worker surfaces that id to user code through the `func.Context` object it passes to your handler. The public library defines it as an abstract property:
-
-```python
-class Context(abc.ABC):
-    """Function invocation context."""
-
-    @property
-    @abc.abstractmethod
-    def invocation_id(self) -> str:
-        """Function invocation ID."""
-```
-
-— [`Context.invocation_id`](https://github.com/Azure/azure-functions-python-library/blob/2.2.0/azure/functions/_abc.py#L97-L104) (tag `2.2.0`). So `context.invocation_id` inside your handler **is** the id from §1. This library reads it with `getattr(context, "invocation_id")` — nothing more exotic. That is the entire bridge from host to log field.
+For the SDK contract, see [how the ID reaches a handler](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/#2-how-it-reaches-your-handler).
+After [setup](getting-started.md), bind the handler's context for the logging scope:
 
 ```python
 with logging_context(context):
@@ -58,9 +41,9 @@ Both read the same bound context and produce the same `invocation_id` on the rec
 
 ## 4. Why background threads lose the id
 
-`contextvars` are bound to the running thread. Python does **not** automatically copy the current context into a new `threading.Thread` or a `ThreadPoolExecutor` worker — see the [CPython `contextvars` documentation](https://docs.python.org/3.12/library/contextvars.html). So a record created in a thread you spawned inside the handler has **no** `invocation_id`, even though the parent invocation had one. On an Azure Functions host, the Python worker may also drop that out-of-invocation record instead of forwarding it to the host log; absence from the host log alone therefore does not prove which fields the record carried.
-
-The fix is explicit propagation:
+For the Python context boundary and version/build differences, see
+[why background threads lose the ID](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/#4-why-background-threads-lose-the-id).
+Use the library helper explicitly when submitting invocation-scoped thread work:
 
 ```python
 from concurrent.futures import ThreadPoolExecutor
@@ -103,7 +86,8 @@ with logging_context(context):
     ```
 
 !!! note "asyncio needs no helper"
-    `contextvars` **are** propagated automatically to `asyncio` tasks (`asyncio.create_task()` copies the current context — see the [CPython `contextvars` docs](https://docs.python.org/3.12/library/contextvars.html)). `propagate_context()` is only for OS threads (`threading.Thread` / `ThreadPoolExecutor`); using it around coroutines or tasks is unnecessary.
+    `propagate_context()` is for OS-thread work, not coroutines or tasks.
+    See the [platform's task-context distinction](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/#4-why-background-threads-lose-the-id).
 
 ### Generators
 
@@ -111,11 +95,7 @@ With `@with_context`, a generator's context is applied on each resume and the ca
 
 ## 5. Relationship to Application Insights `operation_Id`
 
-`invocation_id` is **this library's** field: a stable key you control, present on every record, ideal for `where invocation_id == "..."` queries. Application Insights has its own distributed-correlation model built on the W3C [Trace Context](https://www.w3.org/TR/2021/REC-trace-context-1-20211123/) recommendation, where telemetry is stitched together by `operation_Id` / `operation_ParentId` — see [Azure Monitor telemetry correlation](https://learn.microsoft.com/en-us/azure/azure-monitor/app/distributed-trace-data).
-
-These are **complementary, not equal**:
-
-- `invocation_id` — always present, owned by this library, guaranteed one-per-invocation from the proto contract (§1).
-- `operation_Id` — owned by the host/ingestion pipeline and the W3C trace context; this library does not set or guarantee it.
-
-To also correlate at the trace level, opt into `activate_trace_context=True` so records inherit the invocation's `trace_id` / `span_id` — but that is trace correlation, not the `invocation_id` field described here. If a record has an `invocation_id` but a mismatched or missing `operation_Id`, that is expected: the two identifiers come from different owners.
+Read the neutral [invocation ID versus distributed-trace ID explanation](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/#5-relationship-to-application-insights-operation_id).
+For this library's `activate_trace_context=True` option, required extra and
+existing-handler/export boundaries, use the [OpenTelemetry guide](opentelemetry.md).
+This library does not set or guarantee Application Insights `operation_Id`.
