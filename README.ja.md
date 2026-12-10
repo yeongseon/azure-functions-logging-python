@@ -23,14 +23,14 @@ Application Insights に依存せず、exporter/tracing SDK は提供しませ�
 ## 検証済みの最初の実行
 
 保守中の pre-1.0 プロジェクトです。Python 3.11–3.14 / Functions Python v2
-プログラミングモデルが対象です。2026-12-07 の公開 PyPI メタデータでは最新は
-**0.16.0**（11月1日アップロード）、GitHub 最新 Release は v0.17.0 です。
-以下は **0.13.4 に固定した過去の再現**です。`configure_secure_redaction`、
-`attach_secure_redaction`、`IsolatedHandler` は 0.16.0 にあり、0.13.4 にはありません。
-`bind_context` と JSON `profile` は確認した両 wheel にありません。
+プログラミングモデルが対象です。以下の例は最新の公開版（PyPI **0.16.0**、Python 3.11、
+2026-12-09）で実行しました。ソースは PyPI より先行している場合があります。
+`configure_secure_redaction`、`attach_secure_redaction`、`IsolatedHandler` は 0.16.0 に
+あり、0.13.4 などの旧 wheel にはありません。`bind_context` と JSON `profile` は
+0.16.0 ではソースのみです。
 
 ```bash
-python -m pip install azure-functions-logging==0.13.4
+python -m pip install azure-functions-logging
 ```
 
 新しいローカル環境で `first_log.py` として保存し、`python first_log.py` で実行します:
