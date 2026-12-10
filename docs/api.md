@@ -16,6 +16,7 @@ This reference documents the public API exported by `azure_functions_logging`.
 Use this page together with:
 
 - [Configuration](configuration.md) for setup behavior by environment.
+- [Choose an API by lifetime](architecture.md#choose-an-api-by-lifetime) before selecting advanced context helpers.
 - [Usage Guide](usage.md) for complete implementation patterns.
 - [Examples](examples/basic_setup.md) for runnable snippets.
 

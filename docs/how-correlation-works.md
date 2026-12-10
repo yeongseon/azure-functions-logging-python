@@ -2,6 +2,9 @@
 
 How `azure-functions-logging` turns a per-invocation identifier into the `invocation_id` on every log record, and how that relates to Application Insights correlation.
 
+Choosing between a decorator, scope, token or executor? Start with the
+[API lifetime table](architecture.md#choose-an-api-by-lifetime).
+
 !!! note "Scope of this page"
     Claims here are limited to the public gRPC proto contract and behavior you can observe from user code — no host-internal narration.
     GitHub source links are pinned to a specific tag or commit, not a moving branch. External specification and vendor references (Python docs, W3C, Microsoft Learn) link to their canonical/stable URLs, which are versioned or long-lived rather than commit-pinned.
