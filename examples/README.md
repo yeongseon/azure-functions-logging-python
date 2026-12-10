@@ -30,8 +30,8 @@ python examples/basic_setup.py
 
 `examples/otel_app` is a deployable Function App (not a standalone script) that wires
 `azure-monitor-opentelemetry` together with this package: `configure_azure_monitor()`
-runs first, then `setup_logging(activate_trace_context=True)`, then a `RedactionFilter`
-is attached to the OTel handler. It is the app described in
+runs first, then `setup_logging(activate_trace_context=True)`, then
+`configure_secure_redaction()` protects the OTel handler (needs 0.16.0 or later). It is the app described in
 [docs/opentelemetry.md](../docs/opentelemetry.md).
 
 Optional dependencies (listed in `examples/otel_app/requirements.txt`):
