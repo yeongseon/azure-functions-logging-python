@@ -59,4 +59,4 @@ are needed.
 
 - [Context Injection](context_injection.md)
 - [Context Binding](context_binding.md)
-- [How correlation works](../how-correlation-works.md)
+- [How correlation works (platform)](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/)
