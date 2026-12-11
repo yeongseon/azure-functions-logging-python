@@ -292,20 +292,39 @@ these are not three new example apps.
 
 #### Published 0.16.0: bind a per-invocation logger
 
-Keep the same explicit field selection for each trigger and create a logger
-inside the invocation. This complete queue fragment runs on the published wheel:
+Keep the same explicit field selection for each trigger and create a bound logger
+inside the invocation. These handler-body fragments run on the published wheel;
+use the startup setup above and your existing trigger bindings:
 
 ```python
+import azure.functions as func
+
 from azure_functions_logging import get_logger, logging_context
 
 logger = get_logger(__name__)
 
 
-def queue_metadata(msg, context):
+def http_metadata(req: func.HttpRequest, context: func.Context) -> None:
+    allowed = {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
+    method = req.method if req.method in allowed else "OTHER"
+    with logging_context(context):
+        invocation_logger = logger.bind(trigger="http", method=method, route="orders")
+        invocation_logger.info("request accepted")
+
+
+def queue_metadata(msg: func.QueueMessage, context: func.Context) -> None:
     fields = {"message_id": msg.id} if msg.id else {}
     with logging_context(context):
         invocation_logger = logger.bind(trigger="queue", **fields)
         invocation_logger.info("message accepted")
+
+
+def timer_metadata(timer: func.TimerRequest, context: func.Context) -> None:
+    with logging_context(context):
+        invocation_logger = logger.bind(
+            trigger="timer", job="daily-summary", past_due=timer.past_due
+        )
+        invocation_logger.info("timer fired")
 ```
 
 #### Source-only alternative: scoped binding
@@ -345,7 +364,10 @@ def timer_metadata(timer: func.TimerRequest, context: func.Context) -> None:
 
 With standalone JSON setup and a synthetic `msg.id="demo-message"`, the event's
 `extra` contains `{"trigger": "queue", "message_id": "demo-message"}`. An absent
-ID leaves only `{"trigger": "queue"}`. These are application fields, **not**
+ID leaves only `{"trigger": "queue"}`. HTTP emits, for example,
+`{"trigger": "http", "method": "GET", "route": "orders"}`; timer emits
+`{"trigger": "timer", "job": "daily-summary", "past_due": false}`.
+These are application fields, **not**
 native OTel `faas.*` or messaging semantic attributes; no resource/span mapping
 or trigger introspection is installed. `bind_context` restores outer values
 even after an exception; a bound logger must be discarded after the invocation.
