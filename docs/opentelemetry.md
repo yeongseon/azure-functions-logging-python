@@ -283,7 +283,8 @@ The existing [Azure Monitor app](https://github.com/yeongseon/azure-functions-lo
 demonstrates one caller-owned exporter choice. Its offline smoke uses an
 in-memory replacement for Azure Monitor setup. That verifies local handler
 wiring, not Azure transport, authentication, batching, retries or ingestion.
-The example's legacy manual-filter configuration is not the preset available in 0.16.0.
+The example calls `configure_secure_redaction()` after `configure_azure_monitor()` and
+`setup_logging()`, so it needs PyPI 0.16.0 or later.
 
 ## Verified in Azure Application Insights
 
