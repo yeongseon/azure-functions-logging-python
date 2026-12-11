@@ -44,6 +44,43 @@ was reviewed on 7 December 2026. Treat it as the authority for your host/worker
 versions, hosting plan, signal support and authentication; this page is not a
 universal vendor deployment recipe.
 
+### Minimal configuration entry points
+
+Reuse one configuration for the path you selected, rather than combining all
+rows in the choice table:
+
+- **Native Functions logging:** use the complete
+  [minimal Function App](getting-started.md#minimal-azure-functions-example).
+  Its `setup_logging(functions_formatter=JsonFormatter())` enriches existing host
+  handlers; no OTel installation or worker SDK setup is needed. Application
+  Insights delivery, if wanted, is configured on the host, not by this call.
+- **Functions OpenTelemetry:** the minimal host-side change is the `host.json`
+  below. It is only the host half of configuration. Select destination settings
+  from the table below and follow the official Python guide for worker
+  dependencies and initialization. `[otel]` and the Python flags alone do not
+  install/configure a worker exporter. This configuration was reviewed, not
+  deployed or authenticated here.
+- **Caller-owned SDK/exporter:** reuse the existing
+  [Azure Monitor app](#runnable-example) for that destination and its offline
+  smoke check. For other destinations use the official
+  [Python instrumentation guide](https://opentelemetry.io/docs/languages/python/instrumentation/)
+  for your installed SDK version; no generic network recipe is certified here.
+  The local activation probe below verifies only context attachment and cleanup.
+
+```json
+{
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry"
+}
+```
+
+Merge that root setting into your existing `host.json`; do not discard bindings
+or other app configuration. Configure authentication **separately for the host
+and worker** where required. Endpoint, protocol, headers, signal support and
+hosting-plan requirements belong to the selected platform/exporter documentation,
+not to a universal configuration supplied by this library. See the
+[Functions guide's authentication guidance](https://learn.microsoft.com/en-us/azure/azure-functions/opentelemetry-howto?pivots=programming-language-python#microsoft-entra-authentication).
+
 | Setting or choice | Meaning in the Microsoft Python path |
 | --- | --- |
 | `host.json` root `telemetryMode: OpenTelemetry` | Enables the **host** OTel pipeline; does not by itself configure your Python SDK |
@@ -111,6 +148,13 @@ Missing OTel does not make otherwise valid host-derived JSON IDs disappear.
 Missing/invalid host context leaves those JSON fields absent/`null`; activation
 degrades to a no-op if OTel cannot be imported. Attribute names alone do not prove
 native SDK correlation, span export or backend operation-ID mapping.
+
+For the synthetic context in the probe below, package JSON has
+`"trace_id": "11111111111111111111111111111111"` and
+`"span_id": "2222222222222222"`. With activation and no existing local child
+span, a configured native OTel log handler reads those same active IDs; they are
+native log identity fields, not proof of export. A real local child span can
+change the native span ID while package JSON still describes the host parent.
 
 ## Enabling activation
 
