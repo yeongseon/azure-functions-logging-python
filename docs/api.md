@@ -1,3 +1,7 @@
+---
+description: Explore the source API for Azure Functions Logging setup, loggers, context propagation, formatting, redaction, and correlation.
+---
+
 # API Reference
 
 **Source reference, not a PyPI availability guarantee.** On 7 December 2026 public

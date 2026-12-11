@@ -1,3 +1,7 @@
+---
+description: Configure invocation context, structured JSON, redaction, sampling, correlation, and handler behavior for local and Azure Functions logging.
+---
+
 # Usage Guide
 
 This guide covers practical, production-oriented usage of `azure-functions-logging` across local development and Azure Functions runtime deployment.
