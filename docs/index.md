@@ -1,3 +1,7 @@
+---
+description: Add invocation-aware fields, scoped context, and structured JSON to standard Python logging in Azure Functions without configuring an exporter.
+---
+
 # Azure Functions Logging
 
 **Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.**

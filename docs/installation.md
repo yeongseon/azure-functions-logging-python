@@ -1,3 +1,7 @@
+---
+description: Install Azure Functions Logging, check Python and Azure Functions SDK requirements, and distinguish published APIs from source-only features.
+---
+
 # Installation
 
 Installing `azure-functions-logging` requires Python 3.11-3.14 (`>=3.11,<3.15`). The package
