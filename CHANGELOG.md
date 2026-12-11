@@ -1,6 +1,14 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.17.1](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.0...v0.17.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** restore OTel tests with the supported logging handler ([#758](https://github.com/yeongseon/azure-functions-logging-python/issues/758)) ([142dd57](https://github.com/yeongseon/azure-functions-logging-python/commit/142dd57b1feff48c7b4db53b113c6efdd207787e))
+* **otel:** stop SDK LoggingHandler recursing on None context attributes ([#766](https://github.com/yeongseon/azure-functions-logging-python/issues/766)) ([421628b](https://github.com/yeongseon/azure-functions-logging-python/commit/421628bcda639f12991ee522e6476c706dab5161))
+
 ## [0.17.0](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.16.0...v0.17.0) (2026-11-21)
 
 
