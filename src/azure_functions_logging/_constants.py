@@ -32,7 +32,7 @@ _LIBRARY_RESERVED_KEYS: frozenset[str] = frozenset(_CONTEXT_FIELD_NAMES)
 # `__dict__`; we add them explicitly to preserve the original guarantee.
 #
 # `taskName` is also kept in the explicit forward-compat set so that user code
-# passing it as `extra` is sanitized identically across 3.10 / 3.11 / 3.12+.
+# passing it as `extra` is sanitized identically across 3.11 / 3.12+.
 _FORWARD_COMPAT_RECORD_KEYS: frozenset[str] = frozenset({"message", "asctime", "taskName"})
 
 # stdlib LogRecord fields only (no library context keys).
