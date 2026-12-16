@@ -191,6 +191,24 @@ False
 Per-call activation wins over the default selected by
 `setup_logging(activate_trace_context=True)`; activation defaults to off.
 
+### Native handler test results by OpenTelemetry version
+
+`tests/test_otel_native_handler.py` runs the setup + invocation path against
+whichever native handler is installed and skips the other. Results on Python 3.11
+(offline, in-memory exporter; not a Functions host or network run):
+
+| OpenTelemetry API / SDK | `opentelemetry-instrumentation-logging` | Native handler(s) exercised | Result |
+| --- | --- | --- | --- |
+| 1.24.0 (declared `[otel]` floor) | not installed | SDK `LoggingHandler` | 12 passed |
+| 1.40.0 | 0.61b0 (first with the handler) | SDK and instrumentation | 22 passed |
+| 1.45.0 | 0.66b0 | SDK and instrumentation | 22 passed |
+| 1.46.1 | 0.67b1 | instrumentation (SDK handler removed) | 12 passed |
+
+The default CI environment installs only the newest row; the daily OTel nightly
+job upgrades to the latest releases. The SDK `opentelemetry.sdk.logs` module used by
+the in-memory contract and filter tests is absent in SDK 1.45.0 and present in
+1.46.1, so those tests skip on older SDKs.
+
 ## Required call order
 
 1. Select the host/platform path and initialize **one** intended caller-owned
