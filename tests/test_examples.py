@@ -609,6 +609,11 @@ class TestOtelApp:
     order and the PII/redaction attachment.
     """
 
+    @pytest.fixture(autouse=True)
+    def _disable_secure_profile(self) -> Iterator[None]:
+        yield
+        configure_secure_redaction(enabled=False)
+
     def _source(self) -> str:
         path = EXAMPLES_DIR / "otel_app" / "function_app.py"
         return path.read_text(encoding="utf-8")
@@ -631,8 +636,8 @@ class TestOtelApp:
     def test_app_enables_trace_activation_and_redaction(self) -> None:
         source = self._source()
         assert "activate_trace_context=True" in source
-        assert "RedactionFilter()" in source
-        assert ".addFilter(" in source
+        assert "configure_secure_redaction()" in source
+        assert source.index("setup_logging(") < source.index("configure_secure_redaction()")
 
     def test_app_runs_offline_with_in_memory_exporter(
         self, monkeypatch: pytest.MonkeyPatch
