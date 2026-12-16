@@ -194,20 +194,27 @@ Per-call activation wins over the default selected by
 ### Native handler test results by OpenTelemetry version
 
 `tests/test_otel_native_handler.py` runs the setup + invocation path against
-whichever native handler is installed and skips the other. Results on Python 3.11
-(offline, in-memory exporter; not a Functions host or network run):
+whichever native handler is installed and skips the other. This is a point-in-time
+record: run on 2026-12-16 against `main` at commit `b7f5693`, Python 3.11, offline
+with an in-memory exporter (not a Functions host or network run). As of that date
+1.46.1 / 0.67b1 was the newest release of each package.
 
 | OpenTelemetry API / SDK | `opentelemetry-instrumentation-logging` | Native handler(s) exercised | Result |
 | --- | --- | --- | --- |
-| 1.24.0 (declared `[otel]` floor) | not installed | SDK `LoggingHandler` | 12 passed |
+| 1.24.0 (API floor declared by `[otel]`; the earliest SDK exercised here, a test choice, not a declared SDK floor) | not installed | SDK `LoggingHandler` | 12 passed |
 | 1.40.0 | 0.61b0 (first with the handler) | SDK and instrumentation | 22 passed |
 | 1.45.0 | 0.66b0 | SDK and instrumentation | 22 passed |
-| 1.46.1 | 0.67b1 | instrumentation (SDK handler removed) | 12 passed |
+| 1.46.1 | 0.67b1 (current on 2026-12-16) | instrumentation (SDK handler removed) | 12 passed |
 
-The default CI environment installs only the newest row; the daily OTel nightly
-job upgrades to the latest releases. The SDK `opentelemetry.sdk.logs` module used by
-the in-memory contract and filter tests is absent in SDK 1.45.0 and present in
-1.46.1, so those tests skip on older SDKs.
+The `[otel]` extra declares only `opentelemetry-api>=1.24`; the SDK and
+instrumentation floors (`>=1.46`, `>=0.67b0`) exist only in the development
+dependencies. The rows other than the newest were run by hand and are not part of
+CI. The daily OTel nightly job upgrades to the latest releases but runs only
+`test_otel.py`, `test_otel_contract.py`, `test_otel_filters.py` and
+`test_host_config_otel.py`; `test_otel_native_handler.py` is not in that suite.
+The SDK `opentelemetry.sdk.logs` module used by the in-memory contract and filter
+tests is absent in SDK 1.45.0 and present in 1.46.1, so those tests skip on older
+SDKs.
 
 ## Required call order
 
