@@ -33,7 +33,7 @@ A GitHub Release is never evidence of publication. Check the
 | Published, with a matching tag and GitHub Release | 32 versions: every published version except the three below |
 | Published, tag exists, GitHub Release added afterwards | `0.2.0`, `0.2.1`, `0.2.2` |
 | Unpublished release candidate: tag and GitHub Release, never on PyPI | `0.15.1`, `0.15.2` |
-| Unpublished release candidate: tag and GitHub Release, never on PyPI; not yet an approved exception | `0.17.0` |
+| Unpublished release candidate: tag and GitHub Release, never on PyPI; approved exception | `0.17.0` |
 
 For every published version the package files on PyPI are byte-identical to the tagged commit, and
 the PyPI attestation records a build from that tag at that commit (see
@@ -106,11 +106,11 @@ Both candidates are ancestors of `v0.15.3`, so every change in `0.15.1` and `0.1
   Release Please pull request ([#759](https://github.com/yeongseon/azure-functions-logging-python/pull/759))
   and has no tag.
 
-**Audit status.** `make release-audit` reports `0.17.0` as `RELEASE_WITHOUT_PYPI`, an
-**unapproved** discrepancy, and exits non-zero. This section records the evidence only. The case is
-not an approved exception until the maintainer approves one in `.github/release-audit.json`, so
-the weekly `Release history audit` keeps failing until then (it failed on 2026-11-30, 2026-12-07
-and 2026-12-14).
+**Approved exception.** The maintainer decided on 2026-12-17 to approve `RELEASE_WITHOUT_PYPI` for
+the exact version `0.17.0` in `.github/release-audit.json`. The exception covers only that version,
+never a range or a future version. `0.17.1` is planned to contain the `0.17.0` changes once it is
+published. If `0.17.0` is ever published, the audit reports the exception as stale and it must be
+removed.
 
 **Unchanged:** the tag, the GitHub Release and PyPI are not modified by this record.
 
