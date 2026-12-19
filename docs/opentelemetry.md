@@ -227,9 +227,10 @@ SDKs.
 
 **Available in PyPI 0.16.0 (absent in 0.13.4):** the recommendation is
 `configure_secure_redaction()` **after exporter setup and package setup**.
-It protects current handlers; late handlers are reconciled at the next invocation
-entry. Protect a handler added mid-invocation using `attach_secure_redaction`
-before registration. These two APIs are **not in 0.13.4**. That wheel supports
+It protects handlers already in place. With 0.16.0, use `attach_secure_redaction()`
+to protect a new output handler before registering it. Automatic reconciliation
+at invocation entry was added in 0.17.0 and does not cover emissions before that
+entry. These two APIs are **not in 0.13.4**. That wheel supports
 explicit `RedactionFilter` wiring, not the source fail-closed preset.
 See [secure configuration](configuration.md#secure-production-configuration).
 
@@ -308,7 +309,8 @@ The existing [Azure Monitor app](https://github.com/yeongseon/azure-functions-lo
 demonstrates one caller-owned exporter choice. Its offline smoke uses an
 in-memory replacement for Azure Monitor setup. That verifies local handler
 wiring, not Azure transport, authentication, batching, retries or ingestion.
-The example's legacy manual-filter configuration is not the preset available in 0.16.0.
+The example calls `configure_secure_redaction()` after `configure_azure_monitor()` and
+`setup_logging()`, so it needs PyPI 0.16.0 or later.
 
 ## Verified in Azure Application Insights
 

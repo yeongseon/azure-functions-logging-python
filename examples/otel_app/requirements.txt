@@ -1,3 +1,3 @@
 azure-functions
-azure-functions-logging[otel]
+azure-functions-logging[otel]>=0.16.0
 azure-monitor-opentelemetry
