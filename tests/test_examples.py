@@ -7,6 +7,7 @@ so ``setup_logging()`` idempotency and ``_cold_start`` toggling do not leak.
 
 from __future__ import annotations
 
+import ast
 import asyncio
 from collections.abc import Iterator
 from importlib.util import module_from_spec, spec_from_file_location
@@ -601,13 +602,12 @@ class TestRequestCorrelation:
 
 
 class TestOtelApp:
-    """Structural guard for examples/otel_app (a deployable Function App).
+    """Check example wiring and run it with an offline exporter."""
 
-    The app imports ``azure.functions`` and ``azure.monitor.opentelemetry``,
-    which are not test dependencies, so it cannot be imported here. Instead we
-    guard the wiring that the OpenTelemetry docs promise: the required call
-    order and the PII/redaction attachment.
-    """
+    @pytest.fixture(autouse=True)
+    def _disable_secure_profile(self) -> Iterator[None]:
+        yield
+        configure_secure_redaction(enabled=False)
 
     def _source(self) -> str:
         path = EXAMPLES_DIR / "otel_app" / "function_app.py"
@@ -619,20 +619,35 @@ class TestOtelApp:
         assert (app_dir / "host.json").is_file()
         assert (app_dir / "requirements.txt").is_file()
 
+    def _module_call(self, name: str) -> ast.Call:
+        calls = [
+            stmt.value
+            for stmt in ast.parse(self._source()).body
+            if isinstance(stmt, ast.Expr)
+            and isinstance(stmt.value, ast.Call)
+            and isinstance(stmt.value.func, ast.Name)
+            and stmt.value.func.id == name
+        ]
+        assert len(calls) == 1, f"Expected one module-level {name}() call"
+        return calls[0]
+
     def test_configure_azure_monitor_called_before_setup_logging(self) -> None:
-        source = self._source()
-        configure_at = source.index("configure_azure_monitor()")
-        setup_at = source.index("setup_logging(")
-        assert configure_at < setup_at, (
-            "configure_azure_monitor() must run before setup_logging() so the "
-            "OTel handler exists when filters are attached"
+        assert (
+            self._module_call("configure_azure_monitor").lineno
+            < self._module_call("setup_logging").lineno
         )
 
     def test_app_enables_trace_activation_and_redaction(self) -> None:
-        source = self._source()
-        assert "activate_trace_context=True" in source
-        assert "RedactionFilter()" in source
-        assert ".addFilter(" in source
+        setup = self._module_call("setup_logging")
+        redaction = self._module_call("configure_secure_redaction")
+        assert setup.lineno < redaction.lineno
+        assert any(
+            kw.arg == "activate_trace_context"
+            and isinstance(kw.value, ast.Constant)
+            and kw.value.value is True
+            for kw in setup.keywords
+        )
+        assert not redaction.args and not redaction.keywords
 
     def test_app_runs_offline_with_in_memory_exporter(
         self, monkeypatch: pytest.MonkeyPatch
@@ -719,7 +734,7 @@ class TestOtelApp:
         assert command is not None
         assert (EXAMPLES_DIR.parent / command.group(1) / "function_app.py").is_file()
         requirements = (EXAMPLES_DIR / "otel_app" / "requirements.txt").read_text(encoding="utf-8")
-        for package in ("azure-functions-logging[otel]", "azure-monitor-opentelemetry"):
+        for package in ("azure-functions-logging[otel]>=0.16.0", "azure-monitor-opentelemetry"):
             assert package in section
             assert package in requirements
         assert "tests/test_examples.py -k TestOtelApp" in section
@@ -733,5 +748,5 @@ class TestOtelApp:
 
     def test_requirements_pin_otel_extra(self) -> None:
         reqs = (EXAMPLES_DIR / "otel_app" / "requirements.txt").read_text(encoding="utf-8")
-        assert "azure-functions-logging[otel]" in reqs
+        assert "azure-functions-logging[otel]>=0.16.0" in reqs.splitlines()
         assert "azure-monitor-opentelemetry" in reqs
