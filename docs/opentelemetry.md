@@ -191,6 +191,31 @@ False
 Per-call activation wins over the default selected by
 `setup_logging(activate_trace_context=True)`; activation defaults to off.
 
+### Native handler test results by OpenTelemetry version
+
+`tests/test_otel_native_handler.py` runs the setup + invocation path against
+whichever native handler is installed and skips the other. This is a point-in-time
+record: run on 2026-12-16 against `main` at commit `b7f5693`, Python 3.11, offline
+with an in-memory exporter (not a Functions host or network run). As of that date
+1.46.1 / 0.67b1 was the newest release of each package.
+
+| OpenTelemetry API / SDK | `opentelemetry-instrumentation-logging` | Native handler(s) exercised | Result |
+| --- | --- | --- | --- |
+| 1.24.0 (API floor declared by `[otel]`; the earliest SDK exercised here, a test choice, not a declared SDK floor) | not installed | SDK `LoggingHandler` | 12 passed |
+| 1.40.0 | 0.61b0 (first with the handler) | SDK and instrumentation | 22 passed |
+| 1.45.0 | 0.66b0 | SDK and instrumentation | 22 passed |
+| 1.46.1 | 0.67b1 (current on 2026-12-16) | instrumentation (SDK handler removed) | 12 passed |
+
+The `[otel]` extra declares only `opentelemetry-api>=1.24`; the SDK and
+instrumentation floors (`>=1.46`, `>=0.67b0`) exist only in the development
+dependencies. The rows other than the newest were run by hand and are not part of
+CI. The daily OTel nightly job upgrades to the latest releases but runs only
+`test_otel.py`, `test_otel_contract.py`, `test_otel_filters.py` and
+`test_host_config_otel.py`; `test_otel_native_handler.py` is not in that suite.
+The SDK `opentelemetry.sdk.logs` module used by the in-memory contract and filter
+tests is absent in SDK 1.45.0 and present in 1.46.1, so those tests skip on older
+SDKs.
+
 ## Required call order
 
 1. Select the host/platform path and initialize **one** intended caller-owned
@@ -202,9 +227,10 @@ Per-call activation wins over the default selected by
 
 **Available in PyPI 0.16.0 (absent in 0.13.4):** the recommendation is
 `configure_secure_redaction()` **after exporter setup and package setup**.
-It protects current handlers; late handlers are reconciled at the next invocation
-entry. Protect a handler added mid-invocation using `attach_secure_redaction`
-before registration. These two APIs are **not in 0.13.4**. That wheel supports
+It protects handlers already in place. With 0.16.0, use `attach_secure_redaction()`
+to protect a new output handler before registering it. Automatic reconciliation
+at invocation entry was added in 0.17.0 and does not cover emissions before that
+entry. These two APIs are **not in 0.13.4**. That wheel supports
 explicit `RedactionFilter` wiring, not the source fail-closed preset.
 See [secure configuration](configuration.md#secure-production-configuration).
 
@@ -283,7 +309,8 @@ The existing [Azure Monitor app](https://github.com/yeongseon/azure-functions-lo
 demonstrates one caller-owned exporter choice. Its offline smoke uses an
 in-memory replacement for Azure Monitor setup. That verifies local handler
 wiring, not Azure transport, authentication, batching, retries or ingestion.
-The example's legacy manual-filter configuration is not the preset available in 0.16.0.
+The example calls `configure_secure_redaction()` after `configure_azure_monitor()` and
+`setup_logging()`, so it needs PyPI 0.16.0 or later.
 
 ## Verified in Azure Application Insights
 

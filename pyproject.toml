@@ -54,7 +54,7 @@ dev = [
     "pre-commit",
     "pytest",
     "pytest-cov",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "requests",
     "types-requests",
 ]
@@ -96,6 +96,7 @@ url = "https://upload.pypi.org/legacy/"
 [tool.hatch.publish.index.repos.test]
 url = "https://test.pypi.org/legacy/"
 [tool.hatch.envs.default]
+installer = "uv"
 python = "3.11"
 features = ["dev", "docs"]
 

@@ -73,14 +73,33 @@ Copilot, etc.). No reviewer tool is a prerequisite.
 
 Local development requires Python 3.11, 3.12, 3.13, or 3.14. No repo-specific services or
 tools such as Azure Functions Core Tools, Azurite, or Docker are required for the standard
-local checks. The `make install` target creates `.venv`, installs Hatch into it, creates the
-Hatch environment, and installs the pre-commit hook:
+local checks. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first:
+the `make install` target uses it to create `.venv` and install Hatch into it, then creates
+the Hatch environment (Hatch also installs that environment's dependencies with uv) and
+installs the pre-commit hook. uv does not download an interpreter here: `make bootstrap`
+needs a Python on `PATH` (set `PYTHON=python3.12` to choose one). That interpreter only hosts
+Hatch; Hatch's own development environment stays on Python 3.11.
 
 ```bash
 git clone https://github.com/yeongseon/azure-functions-logging-python.git
 cd azure-functions-logging-python
 make install
 ```
+
+The Makefile needs a POSIX `make` and shell, so these commands work on Linux, macOS and
+WSL 2 (recommended on Windows; clone inside the Linux filesystem). Native PowerShell has no
+`make` and no `.venv/bin/hatch`: install uv, then create the environment and run the Hatch
+scripts the `make` targets wrap (defined in `pyproject.toml`) yourself:
+
+```powershell
+uv venv --no-python-downloads --python 3.11 .venv
+uv pip install --python .venv\Scripts\python.exe hatch
+.venv\Scripts\hatch.exe env create
+.venv\Scripts\hatch.exe run style
+```
+
+The native PowerShell sequence has not been run end to end; WSL 2 is the supported route on
+Windows. Make-only targets such as `make security` and `make check-all` need WSL 2.
 
 Run the standard verification commands from the repository root:
 

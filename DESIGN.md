@@ -46,6 +46,7 @@ This project does not aim to:
 - **Principle 2**: In Azure environments, behavior is safe by default — no forced colors, no excessive handler additions, no interference with the worker's `AsyncLoggingHandler`.
 - **Principle 3**: Context injection failures never cause application failures. Logging helpers are auxiliary — they must never become a source of outages.
 - **Principle 4**: The API surface stays as close to standard `logging` as possible. Users should not need to learn a new logging framework.
+- **Principle 5**: Common path first, complexity on request. The simplest supported usage is one startup call, ordinary `logging`, and at most one context decorator or scope per handler. Advanced controls (secure redaction, record factory, OpenTelemetry) stay opt-in and are never a prerequisite for adoption or a mandatory dependency. A feature PR shows the simplest supported usage and justifies any added setup keyword, decorator keyword or configuration choice.
 
 ## Architecture
 

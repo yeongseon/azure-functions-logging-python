@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import sys
 from unittest.mock import MagicMock
 
 import pytest
@@ -219,16 +218,8 @@ def test_reserved_keys_are_derived_from_makelogrecord() -> None:
     assert {"invocation_id", "function_name", "trace_id", "cold_start"} <= _RESERVED_LOG_RECORD_KEYS
 
 
-@pytest.mark.skipif(sys.version_info < (3, 12), reason="taskName was added in 3.12")
-def test_taskname_is_reserved_on_python_3_12_plus() -> None:
-    """Issue #83: taskName (Python 3.12+) must be picked up via makeLogRecord-based derivation."""
-    from azure_functions_logging._logger import _RESERVED_LOG_RECORD_KEYS
-
-    assert "taskName" in _RESERVED_LOG_RECORD_KEYS
-
-
-def test_taskname_is_reserved_on_all_supported_versions_for_backward_compat() -> None:
-    """Issue #83: explicit forward-compat set keeps taskName reserved on 3.10/3.11 too."""
+def test_taskname_is_reserved_on_all_supported_versions() -> None:
+    """Issue #83: taskName stays reserved on every supported Python (3.11 and 3.12+)."""
     from azure_functions_logging._logger import _RESERVED_LOG_RECORD_KEYS
 
     assert "taskName" in _RESERVED_LOG_RECORD_KEYS

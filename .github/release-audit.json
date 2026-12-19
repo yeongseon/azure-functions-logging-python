@@ -22,6 +22,13 @@
       ],
       "reason": "The Cookbook host-boot smoke job failed before publish; the workflow was fixed forward in 0.15.3, which contains its changes.",
       "ref": "docs/release_history.md#v0151-and-v0152-unpublished-release-candidates"
+    },
+    "0.17.0": {
+      "codes": [
+        "RELEASE_WITHOUT_PYPI"
+      ],
+      "reason": "Azure release certification failed before publish, so the version was never uploaded; PyPI latest is 0.16.0. Release 0.17.1 (release PR #759, planned, not yet published) is expected to contain its changes. If 0.17.0 is ever published this exception becomes stale and must be removed.",
+      "ref": "docs/release_history.md#v0170-unpublished-release-candidate"
     }
   }
 }
