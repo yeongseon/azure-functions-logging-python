@@ -54,7 +54,7 @@ dev = [
     "pre-commit",
     "pytest",
     "pytest-cov",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
     "requests",
     "types-requests",
 ]
