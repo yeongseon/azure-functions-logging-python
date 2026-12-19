@@ -96,6 +96,7 @@ url = "https://upload.pypi.org/legacy/"
 [tool.hatch.publish.index.repos.test]
 url = "https://test.pypi.org/legacy/"
 [tool.hatch.envs.default]
+installer = "uv"
 python = "3.11"
 features = ["dev", "docs"]
 

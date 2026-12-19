@@ -65,4 +65,4 @@ python -m pytest tests/test_examples.py -k TestNestedContextBinding --no-cov
 
 - [Context Binding](context_binding.md)
 - [Context Injection](context_injection.md)
-- [How correlation works](../how-correlation-works.md)
+- [How correlation works (platform)](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/)

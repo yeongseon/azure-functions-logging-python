@@ -12,10 +12,10 @@ Thank you for your interest in contributing to `azure-functions-logging`. This g
    cd azure-functions-logging-python
    ```
 
-3. Install development dependencies:
+3. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then set up the development environment with Hatch (needs a POSIX `make`: Linux, macOS or WSL 2):
 
    ```bash
-   pip install -e ".[dev]"
+   make install
    ```
 
 4. Verify your setup:

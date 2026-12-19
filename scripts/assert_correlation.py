@@ -4,7 +4,7 @@
 Consumes the ``func`` host log and HTTP response produced by the host-boot
 matrix smoke after a request to ``/api/correlation`` (see
 ``examples/e2e_app/function_app.py``) and certifies four observable claims (documented at
-``https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/``):
+``https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/``):
 
 1. ``invocation_id`` on a bound record parses as a UUID (proto contract, §1–§2).
 2. Two records from the same invocation share one ``invocation_id`` (§2).
@@ -28,7 +28,7 @@ import json
 import sys
 from uuid import UUID
 
-DOC_URL = "https://yeongseon.dev/azure-functions-python/logging/how-correlation-works/"
+DOC_URL = "https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/"
 
 # Markers emitted by the /api/correlation endpoint.
 MAIN_1 = "corr-main-1"

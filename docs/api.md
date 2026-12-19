@@ -1,3 +1,7 @@
+---
+description: Explore the source API for Azure Functions Logging setup, loggers, context propagation, formatting, redaction, and correlation.
+---
+
 # API Reference
 
 **Source reference, not a PyPI availability guarantee.** On 7 December 2026 public
@@ -16,6 +20,7 @@ This reference documents the public API exported by `azure_functions_logging`.
 Use this page together with:
 
 - [Configuration](configuration.md) for setup behavior by environment.
+- [Choose an API by lifetime](architecture.md#choose-an-api-by-lifetime) before selecting advanced context helpers.
 - [Usage Guide](usage.md) for complete implementation patterns.
 - [Examples](examples/basic_setup.md) for runnable snippets.
 

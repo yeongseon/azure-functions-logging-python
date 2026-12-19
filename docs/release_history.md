@@ -2,7 +2,7 @@
 
 This page records how each published version of **azure-functions-logging** maps to a Git tag, a
 GitHub Release and a PyPI distribution, and lists the historical cases where those records do not
-line up. The data was reconciled against Git, PyPI and GitHub on 2026-11-10. For how new versions
+line up. The data was reconciled against Git, PyPI and GitHub on 2026-12-17. For how new versions
 are released, see [Release Process](release_process.md).
 
 ---
@@ -24,15 +24,16 @@ A GitHub Release is never evidence of publication. Check the
 
 | Evidence set | Count |
 |---|---:|
-| Git tags | 37 |
+| Git tags | 38 |
 | PyPI versions (`0.2.0` to `0.16.0`) | 35 |
-| GitHub Releases | 37 |
+| GitHub Releases | 38 |
 
 | Category | Versions |
 |---|---|
 | Published, with a matching tag and GitHub Release | 32 versions: every published version except the three below |
 | Published, tag exists, GitHub Release added afterwards | `0.2.0`, `0.2.1`, `0.2.2` |
 | Unpublished release candidate: tag and GitHub Release, never on PyPI | `0.15.1`, `0.15.2` |
+| Unpublished release candidate: tag and GitHub Release, never on PyPI; approved exception | `0.17.0` |
 
 For every published version the package files on PyPI are byte-identical to the tagged commit, and
 the PyPI attestation records a build from that tag at that commit (see
@@ -88,6 +89,32 @@ Both candidates are ancestors of `v0.15.3`, so every change in `0.15.1` and `0.1
 
 ---
 
+## v0.17.0: unpublished release candidate
+
+**Facts**
+
+- Release Please tagged `v0.17.0` (commit `4d82adc`, on the history of `main`) and created its
+  GitHub Release on 2026-11-23 15:03 UTC. The tag started
+  [`Publish to PyPI` run 45200961684](https://github.com/yeongseon/azure-functions-logging-python/actions/runs/45200961684).
+- In that run the build, library tests, runtime dependency audits, cookbook dogfood smoke and
+  cookbook host-boot smoke succeeded. `Azure release certification / Deploy & Test` failed at
+  resource-group creation with `ReadOnlyDisabledSubscription` (the Azure subscription was disabled
+  and read-only). The cleanup job then failed because the resource group did not exist, and
+  `Publish to PyPI` was skipped. PyPI has no `0.17.0`; the latest version on PyPI is `0.16.0`.
+- The GitHub Release body already states that `0.17.0` is not published and points to `0.16.0`.
+- No published version contains the `0.17.0` changes yet. The next release, `0.17.1`, is an open
+  Release Please pull request ([#759](https://github.com/yeongseon/azure-functions-logging-python/pull/759))
+  and has no tag.
+
+**Approved exception.** The maintainer decided on 2026-12-17 to approve `RELEASE_WITHOUT_PYPI` for
+the exact version `0.17.0` in `.github/release-audit.json`. The exception covers only that version,
+never a range or a future version. `0.17.1` is planned to contain the `0.17.0` changes once it is
+published. If `0.17.0` is ever published, the audit reports the exception as stale and it must be
+removed.
+
+**Unchanged:** the tag, the GitHub Release and PyPI are not modified by this record.
+
+---
 ## GitHub Releases added for published versions
 
 These versions were already on PyPI and already had a tag, but no GitHub Release. The Release was

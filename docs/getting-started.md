@@ -1,3 +1,7 @@
+---
+description: Emit a structured invocation log locally with Azure Functions Logging, then apply the same context pattern in a Function App handler.
+---
+
 # Quickstart
 
 Emit a structured invocation log locally, then use the same context pattern in a

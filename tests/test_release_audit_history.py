@@ -55,9 +55,10 @@ def only(*versions: str) -> ra.Config:
 
 
 def test_the_committed_exceptions_are_exactly_the_documented_cases() -> None:
-    assert set(CFG.approved) == {"0.15.1", "0.15.2"}
+    assert set(CFG.approved) == {"0.15.1", "0.15.2", "0.17.0"}
     assert CFG.approved["0.15.1"].codes == {ra.RELEASE_WITHOUT_PYPI}
     assert CFG.approved["0.15.2"].codes == {ra.RELEASE_WITHOUT_PYPI}
+    assert CFG.approved["0.17.0"].codes == {ra.RELEASE_WITHOUT_PYPI}
 
 
 def test_a_fully_published_release_is_clean() -> None:

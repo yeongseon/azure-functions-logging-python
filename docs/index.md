@@ -1,3 +1,7 @@
+---
+description: Add invocation-aware fields, scoped context, and structured JSON to standard Python logging in Azure Functions without configuring an exporter.
+---
+
 # Azure Functions Logging
 
 **Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.**
@@ -10,25 +14,45 @@ recording spans are supplied by this package.
 
 ## Five-Second Start
 
-The smallest standalone setup (verified on the latest published release, PyPI **0.16.0**):
+Install with Python 3.11–3.14:
 
-```python
-from azure_functions_logging import get_logger, setup_logging
-
-setup_logging(format="json")
-logger = get_logger("demo")
-logger.info("logging initialized")
+```bash
+python -m pip install azure-functions-logging
 ```
 
-For a real captured JSON line and a synthetic invocation you can run without
-Azure, follow the [Quickstart](getting-started.md#expected-local-output).
+Save as `first_log.py` and run `python first_log.py` outside Core Tools
+(verified on published PyPI **0.16.0**, Python 3.11):
+
+```python
+from types import SimpleNamespace
+
+from azure_functions_logging import get_logger, logging_context, setup_logging
+
+setup_logging(format="json")
+logger = get_logger("orders")
+context = SimpleNamespace(invocation_id="demo-invocation", function_name="orders")
+
+with logging_context(context):
+    logger.info("Order accepted", order_id="demo-order")
+```
+
+Captured stderr from the offline run, with `WEBSITE_INSTANCE_ID=demo-worker`
+and `FUNCTIONS_WORKER_RUNTIME` unset (one JSON object per line):
+
+```json
+{"timestamp": "2026-12-10T14:48:00.207445+00:00", "level": "INFO", "logger": "orders", "message": "Order accepted", "invocation_id": "demo-invocation", "function_name": "orders", "trace_id": null, "span_id": null, "cold_start": true, "host_instance_id": "demo-worker", "exception": null, "extra": {"order_id": "demo-order"}}
+```
+
+Timestamp and worker ID vary. This synthetic context proves local formatting,
+not Azure delivery. The [Quickstart](getting-started.md) adds the real Function
+App handler and explains local versus host setup.
 
 ## Core Features
 
 | What you need | Start here |
 | --- | --- |
 | Your first invocation-aware JSON log | [Quickstart](getting-started.md) |
-| Understand enrichment and cleanup | [Architecture](architecture.md) · [Correlation](how-correlation-works.md) |
+| Understand enrichment and cleanup | [Architecture](architecture.md) · [Platform correlation](https://yeongseon.dev/azure-functions-python/platform/how-correlation-works/) · [Package usage](how-correlation-works.md) |
 | Choose native Functions, SDK or Collector delivery | [OpenTelemetry comparison](opentelemetry.md) |
 | Reduce sensitive data and noisy output | [Security](security.md) · [Configuration](configuration.md) |
 | Look up a signature or diagnose a failure | [API reference](api.md) · [Troubleshooting](troubleshooting.md) |
@@ -52,10 +76,9 @@ Start with `setup_logging`, `get_logger` and `logging_context`. Defer record
 factories, manual tokens and custom handler transformations until you need them.
 Never log raw request data or credentials; redaction is opt-in and not blanket PII detection.
 
-**Published versus source (checked 2026-12-09):** PyPI has 0.16.0; the repository
-source is ahead of it. Secure-redaction presets and `IsolatedHandler` are in the 0.16.0
-wheel (not in 0.13.4). `bind_context` and the semantic JSON profile are source-only
-relative to 0.16.0. See the [availability table](installation.md#published-api-availability).
+The source can be ahead of PyPI. Check the
+[availability table](installation.md#published-api-availability) before copying
+advanced APIs; `bind_context` and the semantic JSON profile are absent from 0.16.0.
 
 ## Documentation Map
 

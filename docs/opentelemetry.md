@@ -44,6 +44,43 @@ was reviewed on 7 December 2026. Treat it as the authority for your host/worker
 versions, hosting plan, signal support and authentication; this page is not a
 universal vendor deployment recipe.
 
+### Minimal configuration entry points
+
+Reuse one configuration for the path you selected, rather than combining all
+rows in the choice table:
+
+- **Native Functions logging:** use the complete
+  [minimal Function App](getting-started.md#minimal-azure-functions-example).
+  Its `setup_logging(functions_formatter=JsonFormatter())` enriches existing host
+  handlers; no OTel installation or worker SDK setup is needed. Application
+  Insights delivery, if wanted, is configured on the host, not by this call.
+- **Functions OpenTelemetry:** the minimal host-side change is the `host.json`
+  below. It is only the host half of configuration. Select destination settings
+  from the table below and follow the official Python guide for worker
+  dependencies and initialization. `[otel]` and the Python flags alone do not
+  install/configure a worker exporter. This configuration was reviewed, not
+  deployed or authenticated here.
+- **Caller-owned SDK/exporter:** reuse the existing
+  [Azure Monitor app](#runnable-example) for that destination and its offline
+  smoke check. For other destinations use the official
+  [Python instrumentation guide](https://opentelemetry.io/docs/languages/python/instrumentation/)
+  for your installed SDK version; no generic network recipe is certified here.
+  The local activation probe below verifies only context attachment and cleanup.
+
+```json
+{
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry"
+}
+```
+
+Merge that root setting into your existing `host.json`; do not discard bindings
+or other app configuration. Configure authentication **separately for the host
+and worker** where required. Endpoint, protocol, headers, signal support and
+hosting-plan requirements belong to the selected platform/exporter documentation,
+not to a universal configuration supplied by this library. See the
+[Functions guide's authentication guidance](https://learn.microsoft.com/en-us/azure/azure-functions/opentelemetry-howto?pivots=programming-language-python#microsoft-entra-authentication).
+
 | Setting or choice | Meaning in the Microsoft Python path |
 | --- | --- |
 | `host.json` root `telemetryMode: OpenTelemetry` | Enables the **host** OTel pipeline; does not by itself configure your Python SDK |
@@ -112,6 +149,13 @@ Missing/invalid host context leaves those JSON fields absent/`null`; activation
 degrades to a no-op if OTel cannot be imported. Attribute names alone do not prove
 native SDK correlation, span export or backend operation-ID mapping.
 
+For the synthetic context in the probe below, package JSON has
+`"trace_id": "11111111111111111111111111111111"` and
+`"span_id": "2222222222222222"`. With activation and no existing local child
+span, a configured native OTel log handler reads those same active IDs; they are
+native log identity fields, not proof of export. A real local child span can
+change the native span ID while package JSON still describes the host parent.
+
 ## Enabling activation
 
 Published-package offline probe (synthetic IDs only; no exporter or network):
@@ -146,6 +190,31 @@ False
 
 Per-call activation wins over the default selected by
 `setup_logging(activate_trace_context=True)`; activation defaults to off.
+
+### Native handler test results by OpenTelemetry version
+
+`tests/test_otel_native_handler.py` runs the setup + invocation path against
+whichever native handler is installed and skips the other. This is a point-in-time
+record: run on 2026-12-16 against `main` at commit `b7f5693`, Python 3.11, offline
+with an in-memory exporter (not a Functions host or network run). As of that date
+1.46.1 / 0.67b1 was the newest release of each package.
+
+| OpenTelemetry API / SDK | `opentelemetry-instrumentation-logging` | Native handler(s) exercised | Result |
+| --- | --- | --- | --- |
+| 1.24.0 (API floor declared by `[otel]`; the earliest SDK exercised here, a test choice, not a declared SDK floor) | not installed | SDK `LoggingHandler` | 12 passed |
+| 1.40.0 | 0.61b0 (first with the handler) | SDK and instrumentation | 22 passed |
+| 1.45.0 | 0.66b0 | SDK and instrumentation | 22 passed |
+| 1.46.1 | 0.67b1 (current on 2026-12-16) | instrumentation (SDK handler removed) | 12 passed |
+
+The `[otel]` extra declares only `opentelemetry-api>=1.24`; the SDK and
+instrumentation floors (`>=1.46`, `>=0.67b0`) exist only in the development
+dependencies. The rows other than the newest were run by hand and are not part of
+CI. The daily OTel nightly job upgrades to the latest releases but runs only
+`test_otel.py`, `test_otel_contract.py`, `test_otel_filters.py` and
+`test_host_config_otel.py`; `test_otel_native_handler.py` is not in that suite.
+The SDK `opentelemetry.sdk.logs` module used by the in-memory contract and filter
+tests is absent in SDK 1.45.0 and present in 1.46.1, so those tests skip on older
+SDKs.
 
 ## Required call order
 

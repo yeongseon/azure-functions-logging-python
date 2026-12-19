@@ -32,7 +32,9 @@ can close. No publishing workflow, permissions or other repository was changed.
 
 - Python 3.11-3.14 (`>=3.11,<3.15`)
 - Git
-- Make (for running development commands)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) on your `PATH`: `make install`
+  (through `make bootstrap`) uses it to create `.venv` and install Hatch
+- Make (a POSIX `make` and shell: Linux, macOS or WSL 2)
 
 ## Getting Started
 
@@ -135,6 +137,22 @@ hatch run cov            # Run tests with coverage
 ```
 
 Hatch creates isolated environments for each task, ensuring clean dependency resolution.
+
+`make install` creates `.venv` with `uv venv` only while it is missing and installs Hatch with
+`uv pip` only while `.venv/bin/hatch` is missing or not an executable file, so a checkout that is
+already bootstrapped needs no uv; it fails with a message when uv is needed but absent. uv does not
+add pip to `.venv`, does not download an interpreter and is never upgraded by a target. `PYTHON`
+selects the interpreter that creates `.venv` (default `python3`, for example
+`make install PYTHON=python3.12`); it must already be installed. Hatch's own development
+environment stays on Python 3.11, separate from `.venv`, and Hatch installs its dependencies with uv
+(`installer = "uv"` on the default environment; Hatch, Hatchling and the Make commands are
+unchanged). The uv-created Hatch environment contains no pip, so use `uv pip install --python ...`
+rather than `hatch run pip` inside it.
+
+The Makefile needs a POSIX `make` and shell: use Linux, macOS or WSL 2. On native Windows
+PowerShell, create `.venv` with uv and run the Hatch scripts directly (see
+[CONTRIBUTING](https://github.com/yeongseon/azure-functions-logging-python/blob/main/CONTRIBUTING.md#local-development-quickstart));
+that route has not been run end to end, and make-only targets such as `make security` need WSL 2.
 
 ## Making Changes
 

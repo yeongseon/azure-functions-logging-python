@@ -182,8 +182,62 @@ after errors, nested restoration, async isolation, thread cleanup and OTel detac
   helpers perform restoration in `finally`; this is not a promise to clear detached
   tasks, cached bound loggers or arbitrary application state.
 
-The contributor-owned thread comparison and context API organization remain
-separate work; this diagram describes existing behavior, not a new executor recipe.
+### Choose an API by lifetime
+
+Start with **`setup_logging`, `get_logger`, `logging_context` and `with_context`**;
+choose either the context manager or decorator for each invocation, not both.
+In source, all advanced helpers retain their public root imports; this does not
+make source-only helpers available in older wheels. No namespace migration is
+required. Check [wheel availability](installation.md#published-api-availability)
+before using source-only APIs.
+
+| Lifetime | API | Exit and reuse rule |
+| --- | --- | --- |
+| Process startup | `setup_logging`, `get_logger` | Configure once; keep the unbound logger at module scope. |
+| One invocation | `logging_context(context)` or `@with_context` | Restores prior invocation fields on return or exception. |
+| Logger object | `logger.bind(...)` | Returns a new logger; fields live as long as that object. Never cache an invocation-bound logger globally. |
+| Nested business operation | `bind_context(...)` (**source-only versus 0.16.0**) | Inner keys override outer keys; exit restores the outer scope, including on exceptions. See the [existing runnable example](examples/nested_context_binding.md). |
+| Manual integration boundary | `inject_context` + `restore_context` | Restore the returned tokens exactly once in `finally`, in the execution context that created them. `reset_context` clears rather than restores; it is not a nested-scope replacement. |
+| One thread submission | `propagate_context` | Captures at wrapping time. Re-wrap inside each invocation; wait for work to finish before leaving its scope. |
+| Reused thread pool | `propagating_executor` | Captures at each submission. The wrapper shuts down only a pool it created; the caller owns an existing pool. |
+
+For native worker log forwarding, the thread helpers accept `context=context` to
+set and restore the worker's thread-local invocation ID. That is separate from
+package record enrichment and does not propagate arbitrary active OTel spans.
+The [thread-boundary guidance](how-correlation-works.md#4-why-background-threads-lose-the-id)
+explains snapshot timing and reuse pitfalls.
+
+### Manual cleanup and worker reuse
+
+This offline check uses APIs available in PyPI 0.16.0. Run after installing the
+package; no Azure host is involved:
+
+```python
+from types import SimpleNamespace
+
+from azure_functions_logging import get_logger, inject_context, restore_context, setup_logging
+
+setup_logging(format="json")
+logger = get_logger("cleanup-check")
+for invocation in ("demo-first", "demo-next"):
+    context = SimpleNamespace(invocation_id=invocation, function_name="orders")
+    tokens = inject_context(context)
+    try:
+        logger.info("inside invocation")
+        raise RuntimeError("synthetic failure")
+    except RuntimeError:
+        pass  # The check intentionally exercises the exception path.
+    finally:
+        restore_context(tokens)
+    logger.info("after restoration")
+print("prior invocation context restored twice")
+```
+
+Each `inside invocation` event carries the current synthetic ID; each
+`after restoration` event has `invocation_id=null` in this standalone process.
+Prefer the scoped entry points in application code. For a runnable nested-scope
+and async-isolation check, use the existing [nested context example](examples/nested_context_binding.md);
+for thread submission, use the [correlation guide](how-correlation-works.md#4-why-background-threads-lose-the-id).
 
 ## Context Enrichment Flow
 
