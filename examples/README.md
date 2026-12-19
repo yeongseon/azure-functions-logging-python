@@ -31,11 +31,12 @@ python examples/basic_setup.py
 `examples/otel_app` is a deployable Function App (not a standalone script) that wires
 `azure-monitor-opentelemetry` together with this package: `configure_azure_monitor()`
 runs first, then `setup_logging(activate_trace_context=True)`, then
-`configure_secure_redaction()` protects the OTel handler (needs 0.16.0 or later). It is the app described in
-[docs/opentelemetry.md](../docs/opentelemetry.md).
+`configure_secure_redaction()` protects the OTel handler already in place. On 0.16.0,
+explicitly protect any output handler added later before registering it. For details,
+see [OpenTelemetry integration](../docs/opentelemetry.md).
 
 Optional dependencies (listed in `examples/otel_app/requirements.txt`):
-`azure-functions-logging[otel]` and `azure-monitor-opentelemetry`. The base install and
+`azure-functions-logging[otel]>=0.16.0` and `azure-monitor-opentelemetry`. The base install and
 the scripts above need neither.
 
 ### Run against a real Application Insights resource
@@ -44,6 +45,7 @@ Needs Azure Functions Core Tools, the packages above and an
 `APPLICATIONINSIGHTS_CONNECTION_STRING` for an Application Insights resource you own:
 
 ```bash
+python -m pip install -r examples/otel_app/requirements.txt
 func start --script-root examples/otel_app
 ```
 

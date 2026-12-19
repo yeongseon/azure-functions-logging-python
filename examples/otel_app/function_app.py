@@ -13,9 +13,9 @@ Deploy/run with the Azure Functions Core Tools:
 
     func start --script-root examples/otel_app
 
-Requires ``pip install "azure-functions-logging[otel]"`` (0.16.0 or later, for
-``configure_secure_redaction()``) plus
-``azure-monitor-opentelemetry`` and an ``APPLICATIONINSIGHTS_CONNECTION_STRING``.
+Install the app dependencies from ``examples/otel_app/requirements.txt``, including
+``azure-functions-logging[otel]>=0.16.0`` for ``configure_secure_redaction()``.
+Live export needs an ``APPLICATIONINSIGHTS_CONNECTION_STRING``.
 """
 
 from __future__ import annotations
@@ -38,9 +38,8 @@ configure_azure_monitor()
 # 2. Now decorate the handler that already exists and enable trace activation.
 setup_logging(activate_trace_context=True)
 
-# 3. Enable the secure redaction preset after exporter and package setup. It
-#    protects the handlers that exist now (including the OTel handler) and
-#    re-protects handlers registered later at the next invocation entry.
+# 3. Enable the secure redaction preset for the handlers already installed.
+#    On 0.16.0, protect any later output handler explicitly before registration.
 configure_secure_redaction()
 
 logger = get_logger(__name__)
