@@ -209,9 +209,9 @@ with an in-memory exporter (not a Functions host or network run). As of that dat
 The `[otel]` extra declares only `opentelemetry-api>=1.24`; the SDK and
 instrumentation floors (`>=1.46`, `>=0.67b0`) exist only in the development
 dependencies. The rows other than the newest were run by hand and are not part of
-CI. The daily OTel nightly job upgrades to the latest releases but runs only
-`test_otel.py`, `test_otel_contract.py`, `test_otel_filters.py` and
-`test_host_config_otel.py`; `test_otel_native_handler.py` is not in that suite.
+CI. The daily OTel nightly job upgrades to the latest releases and runs
+`test_otel.py`, `test_otel_contract.py`, `test_otel_filters.py`,
+`test_host_config_otel.py` and `test_otel_native_handler.py`.
 The SDK `opentelemetry.sdk.logs` module used by the in-memory contract and filter
 tests is absent in SDK 1.45.0 and present in 1.46.1, so those tests skip on older
 SDKs.
