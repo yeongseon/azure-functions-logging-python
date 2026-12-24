@@ -106,10 +106,10 @@ See [deployment](deployment.md) before running a host; no live host is claimed a
 - Expecting invocation fields outside the scope or on unconfigured handlers.
 - Logging raw request bodies/headers or secrets in messages, context or `extra`.
 - Installing a second SDK/exporter without checking the host's existing path.
-- Assuming all source APIs are in every wheel: the 0.16.0 wheel includes
+- Assuming all source APIs are in every wheel: 0.16.0 and later include
   `configure_secure_redaction`, `attach_secure_redaction` and `IsolatedHandler`
   (older wheels such as 0.13.4 do not). `bind_context` and
-  `JsonFormatter(profile=...)` are absent from 0.16.0.
+  `JsonFormatter(profile=...)` need 0.17.1 or later.
 
 ## Next Steps
 

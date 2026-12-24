@@ -1,5 +1,5 @@
 ---
-description: Install Azure Functions Logging, check Python and Azure Functions SDK requirements, and distinguish published APIs from source-only features.
+description: Install Azure Functions Logging, check Python and Azure Functions SDK requirements, and see which published release has each API.
 ---
 
 # Installation
@@ -11,29 +11,27 @@ declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped 
 
 ## Using pip
 
-**Verified 10 December 2026:** a fresh Python 3.11 environment running
-`python -m pip index versions azure-functions-logging --index-url https://pypi.org/simple`
-lists **0.16.0** as latest and an unpinned install resolves that wheel. The
-[Quickstart](getting-started.md) runs against 0.16.0. A GitHub tag is not proof of PyPI
-availability.
+**Checked 24 December 2026:** the latest release on PyPI is **0.17.1**. The
+[Quickstart](getting-started.md) output was captured with 0.16.0. A GitHub tag is not
+proof of PyPI availability.
 
 ### Published API availability
 
 Fresh Python 3.11 wheel inspection confirmed:
 
-| API | PyPI 0.13.4 (older) | PyPI 0.16.0 | Checked-out source |
+| API | PyPI 0.13.4 (older) | PyPI 0.16.0 | PyPI 0.17.1 |
 | --- | --- | --- | --- |
 | `setup_logging`, `get_logger`, `logging_context`, `RedactionFilter` | Available | Available | Available |
 | `configure_secure_redaction`, `attach_secure_redaction`, `IsolatedHandler` | Absent | Available | Available |
 | `bind_context`, `JsonFormatter(profile=...)` | Absent | Absent | Available |
 
-This verifies availability in these two wheels, not the first release of each API.
+This verifies availability in these three wheels, not the first release of each API.
 Source dependency caps in the SDK compatibility guide likewise do not
 retroactively change wheel metadata.
 
-If pip offers only an older release, check `python --version` first. In the same
-check, Python **3.10** listed and installed only **0.13.4**, while Python **3.11**
-listed and installed **0.16.0**. That is interpreter compatibility filtering,
+If pip offers only an older release, check `python --version` first. In a
+10 December 2026 check, Python **3.10** listed and installed only **0.13.4**, while
+Python **3.11** listed and installed the then-latest **0.16.0**. That is interpreter compatibility filtering,
 not evidence that newer releases are missing from PyPI. Also check your selected
 index/mirror and cache. Use a supported interpreter rather than forcing an
 incompatible wheel.
@@ -104,6 +102,7 @@ After installation, verify the package is available:
 
 ```python
 import azure_functions_logging
+
 print(azure_functions_logging.__version__)
 # X.Y.Z -- matches the installed distribution
 ```

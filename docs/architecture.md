@@ -2,7 +2,7 @@
 
 Invocation-aware, structured, vendor-neutral logging for Azure Functions Python.
 This page describes the checked-out source, not a guarantee that every API is in
-the latest PyPI wheel. The [Quickstart](getting-started.md) uses the published 0.16.0 wheel.
+the latest PyPI wheel. The [Quickstart](getting-started.md) was captured with the published 0.16.0 wheel.
 
 ## Design Objectives
 
@@ -186,17 +186,17 @@ after errors, nested restoration, async isolation, thread cleanup and OTel detac
 
 Start with **`setup_logging`, `get_logger`, `logging_context` and `with_context`**;
 choose either the context manager or decorator for each invocation, not both.
-In source, all advanced helpers retain their public root imports; this does not
-make source-only helpers available in older wheels. No namespace migration is
+All advanced helpers retain their public root imports; this does not
+make newer helpers available in older wheels. No namespace migration is
 required. Check [wheel availability](installation.md#published-api-availability)
-before using source-only APIs.
+before using newer APIs.
 
 | Lifetime | API | Exit and reuse rule |
 | --- | --- | --- |
 | Process startup | `setup_logging`, `get_logger` | Configure once; keep the unbound logger at module scope. |
 | One invocation | `logging_context(context)` or `@with_context` | Restores prior invocation fields on return or exception. |
 | Logger object | `logger.bind(...)` | Returns a new logger; fields live as long as that object. Never cache an invocation-bound logger globally. |
-| Nested business operation | `bind_context(...)` (**source-only versus 0.16.0**) | Inner keys override outer keys; exit restores the outer scope, including on exceptions. See the [existing runnable example](examples/nested_context_binding.md). |
+| Nested business operation | `bind_context(...)` (**0.17.1 or later**) | Inner keys override outer keys; exit restores the outer scope, including on exceptions. See the [existing runnable example](examples/nested_context_binding.md). |
 | Manual integration boundary | `inject_context` + `restore_context` | Restore the returned tokens exactly once in `finally`, in the execution context that created them. `reset_context` clears rather than restores; it is not a nested-scope replacement. |
 | One thread submission | `propagate_context` | Captures at wrapping time. Re-wrap inside each invocation; wait for work to finish before leaving its scope. |
 | Reused thread pool | `propagating_executor` | Captures at each submission. The wrapper shuts down only a pool it created; the caller owns an existing pool. |
@@ -209,7 +209,7 @@ explains snapshot timing and reuse pitfalls.
 
 ### Manual cleanup and worker reuse
 
-This offline check uses APIs available in PyPI 0.16.0. Run after installing the
+This offline check uses APIs available since PyPI 0.16.0. Run after installing the
 package; no Azure host is involved:
 
 ```python

@@ -4,11 +4,10 @@ description: Explore the source API for Azure Functions Logging setup, loggers, 
 
 # API Reference
 
-**Source reference, not a PyPI availability guarantee.** On 7 December 2026 public
-PyPI metadata lists 0.16.0. That wheel includes `configure_secure_redaction`,
-`attach_secure_redaction` and `IsolatedHandler`; older wheels such as 0.13.4
-do not. `bind_context` and `JsonFormatter(profile=...)` are absent from
-0.16.0. See the [availability table](installation.md#published-api-availability)
+**Source reference, not a PyPI availability guarantee.** On 24 December 2026 the
+latest PyPI release is 0.17.1. `configure_secure_redaction`,
+`attach_secure_redaction` and `IsolatedHandler` need 0.16.0 or later (0.13.4 lacks
+them); `bind_context` and `JsonFormatter(profile=...)` need 0.17.1. See the [availability table](installation.md#published-api-availability)
 and the published-package [Quickstart](getting-started.md).
 
 This API enriches standard logging; it does not configure Azure Monitor
@@ -319,6 +318,7 @@ def status(req: func.HttpRequest, context: func.Context) -> func.HttpResponse:
 ```python
 from azure_functions_logging import get_logger, logging_context, setup_logging
 
+
 class PartialContext:
     invocation_id = "local-123"
 
@@ -375,8 +375,7 @@ from azure_functions_logging import get_logging_metadata, with_context
 
 
 @with_context
-def handler(req, context=None):
-    ...
+def handler(req, context=None): ...
 
 
 metadata = get_logging_metadata(handler)
