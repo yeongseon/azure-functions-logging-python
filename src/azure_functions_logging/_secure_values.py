@@ -8,8 +8,9 @@ budgets that genuinely belong to sanitization live here. Unrelated budgets
 keep their own named constants in their own modules.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from itertools import repeat
 import re
 from typing import Final
 
@@ -42,6 +43,14 @@ def mask_text(text: str, patterns: tuple[re.Pattern[str], ...]) -> str:
     for pattern in patterns:
         text = pattern.sub(lambda m: (m.groupdict().get("keep") or "") + MASK, text)
     return text
+
+
+def _field_names(value: Iterable[object]) -> Iterable[str | None]:
+    """Field names of a named tuple, so its values can be matched against sensitive keys."""
+    fields = getattr(value, "_fields", None) if isinstance(value, tuple) else None
+    if isinstance(fields, tuple) and all(isinstance(name, str) for name in fields):
+        return fields
+    return repeat(None)
 
 
 @dataclass(slots=True)
@@ -85,7 +94,12 @@ class ValueMasker:
                 if id(value) in seen:
                     return MASK
                 ancestors = seen | {id(value)}
-                redacted = [self._mask_legacy(item, depth + 1, ancestors) for item in value]
+                redacted = [
+                    MASK
+                    if name is not None and is_sensitive(name, self.keys)
+                    else self._mask_legacy(item, depth + 1, ancestors)
+                    for name, item in zip(_field_names(value), value)
+                ]
                 return tuple(redacted) if isinstance(value, tuple) else redacted
             return value
         except Exception:  # nosec B110 -- redaction must never raise
@@ -127,10 +141,14 @@ class ValueMasker:
                         return MASK
                     ancestors = seen | {id(value)}
                     items: list[object] = []
-                    for item in value:
+                    for name, item in zip(_field_names(value), value):
                         if self.remaining <= 0:
                             return MASK
-                        items.append(self._mask_closed(item, depth + 1, ancestors))
+                        items.append(
+                            MASK
+                            if name is not None and is_sensitive(name, self.keys)
+                            else self._mask_closed(item, depth + 1, ancestors)
+                        )
                     return tuple(items) if isinstance(value, tuple) else items
                 case _:
                     return mask_text(repr(value), self.patterns)
