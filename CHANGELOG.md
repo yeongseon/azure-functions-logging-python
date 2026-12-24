@@ -1,6 +1,14 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.17.2](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.1...v0.17.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **redaction:** mask named-tuple fields and brace-quoted passwords ([#805](https://github.com/yeongseon/azure-functions-logging-python/issues/805)) ([38f684a](https://github.com/yeongseon/azure-functions-logging-python/commit/38f684ab2e85a2bb2461c721ee3de08a140b9bd4)), closes [#804](https://github.com/yeongseon/azure-functions-logging-python/issues/804)
+* **redaction:** mask passwords embedded in URLs ([#801](https://github.com/yeongseon/azure-functions-logging-python/issues/801)) ([6323674](https://github.com/yeongseon/azure-functions-logging-python/commit/63236745395e189e84ee396b0e7cc87e26275e4c)), closes [#800](https://github.com/yeongseon/azure-functions-logging-python/issues/800)
+
 ## [0.17.1](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.0...v0.17.1) (2026-12-19)
 
 
