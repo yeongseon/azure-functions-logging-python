@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.17.3](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.2...v0.17.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **redaction:** handle long braced connection-string values ([#809](https://github.com/yeongseon/azure-functions-logging-python/issues/809)) ([87bbc70](https://github.com/yeongseon/azure-functions-logging-python/commit/87bbc7039d8e65a80b8d2cb1d9df4403643c5726)), closes [#798](https://github.com/yeongseon/azure-functions-logging-python/issues/798)
+
 ## [0.17.2](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.1...v0.17.2) (2026-12-24)
 
 
