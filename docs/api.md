@@ -5,7 +5,7 @@ description: Explore the source API for Azure Functions Logging setup, loggers, 
 # API Reference
 
 **Source reference, not a PyPI availability guarantee.** On 24 December 2026 the
-latest PyPI release is 0.17.1. `configure_secure_redaction`,
+latest PyPI release is 0.17.2. `configure_secure_redaction`,
 `attach_secure_redaction` and `IsolatedHandler` need 0.16.0 or later (0.13.4 lacks
 them); `bind_context` and `JsonFormatter(profile=...)` need 0.17.1. See the [availability table](installation.md#published-api-availability)
 and the published-package [Quickstart](getting-started.md).

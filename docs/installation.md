@@ -11,7 +11,7 @@ declares one required runtime dependency, `azure-functions` (`>=1.21.0`, capped 
 
 ## Using pip
 
-**Checked 24 December 2026:** the latest release on PyPI is **0.17.1**. The
+**Checked 24 December 2026:** the latest release on PyPI is **0.17.2**. The
 [Quickstart](getting-started.md) output was captured with 0.16.0. A GitHub tag is not
 proof of PyPI availability.
 
