@@ -121,7 +121,11 @@ DEFAULT_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"(?P<keep>(?i:password|passwd|pwd|token|secret|api[_-]?key|"
         r"access[_-]?key|access[_-]?token|client[_-]?secret|connection[_-]?string|"
         r"refresh[_-]?token)"
-        r"\s*[=:]\s*)[^\s,;'\"]+"
+        r"\s*[=:]\s*)"
+        # Brace-quoted connection-string value (ODBC): it may hold ";" and spaces,
+        # and "}}" is a literal brace. It only counts when a terminator follows,
+        # so it never masks less than the plain form. Bounded to keep cost linear.
+        r"(?:\{(?:[^}\r\n]|\}\}){0,256}\}(?=$|[\s,;'\"])|[^\s,;'\"]+)"
     ),
     # Bearer / auth scheme tokens.
     re.compile(r"(?P<keep>(?i:bearer)\s+)[A-Za-z0-9._~+/\-]+=*"),
