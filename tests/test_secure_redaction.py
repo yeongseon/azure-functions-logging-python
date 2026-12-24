@@ -4,7 +4,7 @@ from collections import UserDict
 import logging
 import re
 import sys
-from typing import NoReturn
+from typing import NamedTuple, NoReturn
 
 import pytest
 
@@ -146,6 +146,45 @@ def test_exception_failure_removes_raw_exception(monkeypatch: pytest.MonkeyPatch
     assert record.exc_info is None
     assert record.exc_text == "***"
     assert CANARY not in repr(record.__dict__)
+
+
+class Login(NamedTuple):
+    user: str
+    password: str
+
+
+@pytest.mark.parametrize("fail_closed", [False, True])
+def test_named_tuple_fields_are_matched_against_sensitive_keys(fail_closed: bool) -> None:
+    # Given
+    record = logging.makeLogRecord(
+        {"msg": "%s", "args": ([Login("app", CANARY)],), "payload": {"db": Login("app", CANARY)}}
+    )
+    # When
+    RedactionFilter(fail_closed=fail_closed).filter(record)
+    # Then: the value stays a plain tuple, so it still serializes as an array
+    assert record.__dict__["payload"]["db"] == ("app", "***")
+    # Message arguments are only traversed when failing closed (#798).
+    assert (CANARY in record.getMessage()) is not fail_closed
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Server=x;Password={ab;c d};Db=y", "Server=x;Password=***;Db=y"),
+        ("pwd={a}};b}", "pwd=***"),
+        ("password={a}tail", "password=***"),
+        ("password={unterminated;Db=y", "password=***;Db=y"),
+    ],
+)
+def test_brace_quoted_connection_string_password_is_masked_in_full(
+    message: str, expected: str
+) -> None:
+    # Given
+    record = logging.makeLogRecord({"msg": message})
+    # When
+    RedactionFilter(patterns=DEFAULT_REDACTION_PATTERNS).filter(record)
+    # Then
+    assert record.getMessage() == expected
 
 
 def test_structured_message_masks_nested_keys() -> None:
