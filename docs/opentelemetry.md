@@ -266,9 +266,9 @@ OpenTelemetry handler subclass that bypasses `emit()` entirely is not covered.
 
 ## Optional semantic JSON profile
 
-**Source-only relative to both checked wheels (0.13.4 and 0.16.0):** `JsonFormatter(profile="otel")`
+**Needs 0.17.1 or later (absent in 0.13.4 and 0.16.0):** `JsonFormatter(profile="otel")`
 changes only serialized JSON, not SDK providers/resources or native log attributes.
-The default JSON schema is unchanged. Current source maps:
+The default JSON schema is unchanged. It maps:
 
 | Default JSON field | Semantic JSON field |
 | --- | --- |

@@ -20,7 +20,8 @@ The package supplies no exporter, ingestion service, Collector, or span recordin
 <a id="project-status"></a>
 **Status: active, pre-1.0.** Python 3.11–3.14; Azure Functions Python **v2 programming
 model**. Minor versions may contain documented breaking changes. The example below was
-run on the latest published release (PyPI **0.16.0**, Python 3.11, 2026-12-10); the
+run on published PyPI **0.16.0** (Python 3.11, 2026-12-10); PyPI **0.17.1** is the
+latest release as checked on 2026-12-24. The
 source tree can be ahead of PyPI, so check the
 [published API availability](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
 before copying newer APIs. See [compatibility](https://yeongseon.dev/azure-functions-python/logging/sdk-compatibility/).
@@ -99,9 +100,9 @@ Configure one intentional export path per signal/destination to avoid duplicate
 host, console and SDK output. This package exports nothing. Compare paths in the
 [OpenTelemetry guide](https://yeongseon.dev/azure-functions-python/logging/opentelemetry/).
 
-**Version check:** `bind_context()` and `JsonFormatter(profile=...)` are absent
-from published 0.16.0. Use the [availability table](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
-before copying source-only examples.
+**Version check:** `bind_context()` and `JsonFormatter(profile=...)` need 0.17.1
+or later; 0.16.0 does not have them. Use the [availability table](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
+before copying newer examples.
 
 ## When to use
 

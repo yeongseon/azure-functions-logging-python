@@ -31,8 +31,8 @@ def setup_logging(
 
 ## Secure production configuration
 
-**Published API boundary (checked 7 December 2026).** The current PyPI 0.16.0 wheel
-exports `configure_secure_redaction`, `attach_secure_redaction` and
+**Published API boundary (checked 24 December 2026).** PyPI 0.16.0 and later
+export `configure_secure_redaction`, `attach_secure_redaction` and
 `IsolatedHandler`. Older wheels such as 0.13.4 do not; they have the
 explicitly configured `RedactionFilter`. The reference below describes current
 source behavior; API availability alone does not certify every preset detail

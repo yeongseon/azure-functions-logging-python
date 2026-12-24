@@ -294,7 +294,7 @@ these are not three new example apps.
 | Storage Queue | `msg.id` when policy permits | Omit a missing/empty ID; never log `get_body()`, `get_json()` or `pop_receipt`. IDs may still be sensitive or high-cardinality. |
 | Timer | Boolean `timer.past_due`, fixed job label | SDK exposes `past_due`, not a guaranteed schedule/status dictionary. Do not introspect arbitrary attributes. |
 
-#### Published 0.16.0: bind a per-invocation logger
+#### Bind a per-invocation logger (0.16.0 or later)
 
 Keep the same explicit field selection for each trigger and create a bound logger
 inside the invocation. These handler-body fragments run on the published wheel;
@@ -331,11 +331,11 @@ def timer_metadata(timer: func.TimerRequest, context: func.Context) -> None:
         invocation_logger.info("timer fired")
 ```
 
-#### Source-only alternative: scoped binding
+#### Alternative: scoped binding (0.17.1 or later)
 
-!!! warning "Not runnable on published 0.16.0"
-    `bind_context` exists in source but **not** in the published 0.16.0 wheel.
-    The scoped version below requires a release that exports it. On 0.16.0,
+!!! warning "Not runnable on 0.16.0 or earlier"
+    `bind_context` is in the published 0.17.1 wheel but **not** in 0.16.0.
+    On 0.16.0,
     use the `logger.bind()` alternative; it enriches that logger only, not
     third-party records. Do not catch a missing import and silently change semantics.
 

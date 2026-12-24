@@ -78,7 +78,7 @@ Never log raw request data or credentials; redaction is opt-in and not blanket P
 
 The source can be ahead of PyPI. Check the
 [availability table](installation.md#published-api-availability) before copying
-advanced APIs; `bind_context` and the semantic JSON profile are absent from 0.16.0.
+advanced APIs; `bind_context` and the semantic JSON profile need 0.17.1 or later.
 
 ## Documentation Map
 
