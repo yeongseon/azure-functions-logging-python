@@ -131,6 +131,9 @@ DEFAULT_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"(?P<keep>(?i:AccountKey|SharedAccessKey|SharedAccessSignature|sig)=)"
         r"[^\s;&,'\"]+"
     ),
+    # Password in a URL (scheme://user:password@host). Neither part may contain
+    # "/", so a port or a later "@" in the path is not mistaken for one.
+    re.compile(r"(?P<keep>://[^\s/?#:@'\"]*:)[^\s/?#'\"]+(?=@)"),
     # AWS access key id.
     re.compile(r"AKIA[0-9A-Z]{16}"),
     # GitHub personal/OAuth/app/refresh/server tokens.

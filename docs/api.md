@@ -225,7 +225,8 @@ flt = RedactionFilter(patterns=DEFAULT_REDACTION_PATTERNS)
 It is off by default because pattern scanning has a hot-path cost and can
 produce false positives. `DEFAULT_REDACTION_PATTERNS` is a curated set of
 high-confidence secrets (bearer tokens, `key=value` secrets, Azure
-connection-string keys / SAS `sig=`, AWS access-key IDs, GitHub tokens, JWTs);
+connection-string keys / SAS `sig=`, passwords in `scheme://user:password@host`
+URLs, AWS access-key IDs, GitHub tokens, JWTs);
 patterns with a `keep` named group preserve a readable prefix (e.g. `token=`)
 while masking only the value. You may also pass your own regex strings or
 compiled patterns. Substitution failures never raise (see the design

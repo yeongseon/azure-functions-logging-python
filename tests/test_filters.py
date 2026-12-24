@@ -1296,6 +1296,9 @@ def test_mask_patterns_masks_bearer_jwt_aws_and_azure_sig() -> None:
         f"jwt {jwt}": "jwt ***",
         "key AKIAIOSFODNN7EXAMPLE here": "key *** here",
         "BlobEndpoint=x;sig=aB3%2FcD4eF5;more": "sig=***",
+        "db postgresql+psycopg://app:s3cret@db:5432/x": "postgresql+psycopg://app:***@db:5432/x",
+        "cache redis://:s3cret@cache:6379/0": "redis://:***@cache:6379/0",
+        "db mysql://app:p@ss@db/x": "mysql://app:***@db/x",
     }
     for text, expected_fragment in samples.items():
         masked = mask_patterns(text)
@@ -1515,6 +1518,8 @@ BENIGN_NON_SECRET_CORPUS: tuple[tuple[str, str], ...] = (
         "EndpointSuffix=core.windows.net",
     ),
     ("blob_url", "https://myaccount.blob.core.windows.net/container/blob.txt"),
+    ("url_port_then_email", "http://host:8080/x?mail=a@example.com or b@example.com"),
+    ("url_user_only", "https://user@example.com/repo.git"),
     ("http_request_line", "GET /api/logme?correlation_id=demo-123 HTTP/1.1 200"),
     # Hex ids, timestamps, and other high-entropy-but-benign tokens.
     ("iso_timestamp", "2026-09-09T11:12:17Z"),
