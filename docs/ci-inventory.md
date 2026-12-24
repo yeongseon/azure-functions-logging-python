@@ -26,7 +26,7 @@ pending. Renaming any of these jobs requires migrating branch protection first.
 | `pr-title.yml` | Title Convention check | PR | CI | `PR title` |
 | `stale.yml` | Stale issues/branches, branch-name validation | daily, PR, issues | Maintenance | - |
 | `triage.yml` | Label new issues | issues | Maintenance | - |
-| `dependabot-automerge.yml` | Auto-merge pip patch/minor Dependabot PRs on green CI | `pull_request_target` | Maintenance | - |
+| `dependabot-automerge.yml` | Auto-merge pip patch/minor Dependabot PRs on green CI | `pull_request` | Maintenance | - |
 | `release-please.yml` | Release PR, tag, GitHub Release notes, tag verification | push to `main`, manual | Release | - |
 | `publish.yml` | Build, library tests, cookbook smoke, host smoke, Azure certification, runtime audit, PyPI publish | `v*` tags, manual | Release | - |
 | `e2e-azure.yml` | Real Azure deploy + e2e (called by `publish.yml`) | `workflow_call`, manual | Azure e2e | - |
