@@ -61,7 +61,7 @@ the disclosure regression is fixed; exact-head required CI is green.
 
 ## Automated and dependency PRs
 
-- Pip patch/minor Dependabot updates may auto-merge after required CI passes;
+- Pip patch/minor Dependabot updates that change only development tooling may auto-merge after required CI passes;
   AI review is not a prerequisite. Major updates need a compatibility decision.
 - GitHub Actions updates never auto-merge: review the version-only diff, compare
   each pinned SHA with its claimed tag (dereference annotated tags), and record
