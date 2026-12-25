@@ -20,7 +20,7 @@ The package supplies no exporter, ingestion service, Collector, or span recordin
 <a id="project-status"></a>
 **Status: active, pre-1.0.** Python 3.11–3.14; Azure Functions Python **v2 programming
 model**. Minor versions may contain documented breaking changes. The example below was
-run on published PyPI **0.16.0** (Python 3.11, 2026-12-10); PyPI **0.17.1** is the
+run on published PyPI **0.16.0** (Python 3.11, 2026-12-10); PyPI **0.17.2** is the
 latest release as checked on 2026-12-24. The
 source tree can be ahead of PyPI, so check the
 [published API availability](https://yeongseon.dev/azure-functions-python/logging/installation/#published-api-availability)
