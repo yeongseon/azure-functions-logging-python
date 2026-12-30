@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [0.17.4](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.3...v0.17.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **redaction:** handle false exception-info without losing cached text ([#819](https://github.com/yeongseon/azure-functions-logging-python/issues/819)) ([5b12872](https://github.com/yeongseon/azure-functions-logging-python/commit/5b12872bca909b1a08479d4226da9ca401d71df0))
+
 ## [0.17.3](https://github.com/yeongseon/azure-functions-logging-python/compare/v0.17.2...v0.17.3) (2026-12-24)
 
 
