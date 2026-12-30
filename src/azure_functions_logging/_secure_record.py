@@ -54,9 +54,10 @@ def _message(record: logging.LogRecord, masker: ValueMasker) -> None:
 
 def _exception(record: logging.LogRecord, patterns: tuple[re.Pattern[str], ...]) -> None:
     try:
-        if record.exc_info is not None:
-            kind, value, _ = record.exc_info
-            rendered = "".join(traceback.format_exception(*record.exc_info))
+        exc_info = record.exc_info
+        if exc_info:
+            kind, value, _ = exc_info
+            rendered = "".join(traceback.format_exception(*exc_info))
             message = "".join(traceback.format_exception_only(kind, value)).strip()
             record.__dict__.update(
                 {
@@ -140,11 +141,12 @@ def _legacy_exception(record: logging.LogRecord, profile: RedactionProfile) -> N
         return
     try:
         patterns = (*DEFAULT_PATTERNS, *profile.patterns)
-        if record.exc_info is not None:
-            exc_type, exc_value, _ = record.exc_info
+        exc_info = record.exc_info
+        if exc_info:
+            exc_type, exc_value, _ = exc_info
             if exc_type is None:
                 return
-            rendered = "".join(traceback.format_exception(*record.exc_info))
+            rendered = "".join(traceback.format_exception(*exc_info))
             message = "".join(traceback.format_exception_only(exc_type, exc_value)).strip()
             record.exc_text = _mask_patterns(rendered, patterns)
             setattr(record, "exception.type", exc_type.__name__)
