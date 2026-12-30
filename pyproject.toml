@@ -47,14 +47,14 @@ dev = [
     "build",
     "coverage",
     "hatch",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     # SDK 1.46 removed its LoggingHandler; tests use the contrib replacement.
     "opentelemetry-sdk>=1.46,<2",
     "opentelemetry-instrumentation-logging>=0.67b0",
     "pre-commit",
     "pytest",
     "pytest-cov",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "requests",
     "types-requests",
 ]
